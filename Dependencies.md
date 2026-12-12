@@ -2,7 +2,7 @@
 
 All third-party libraries are vendored as git submodules under `third_party/` ([`.gitmodules`](https://github.com/Snesnopic/chisel/blob/development/.gitmodules)) and built statically via the root [`CMakeLists.txt`](https://github.com/Snesnopic/chisel/blob/development/CMakeLists.txt) (either through `add_subdirectory()` or `ExternalProject_Add()`).
 
-Fourteen of the 36 submodules are first-party tools or forks hosted under `https://github.com/Snesnopic` (marked in the table below).
+Fourteen of the 37 submodules are first-party tools or forks hosted under `https://github.com/Snesnopic` (marked in the table below).
 
 ## Submodules in `.gitmodules`
 
@@ -27,7 +27,7 @@ Fourteen of the 36 submodules are first-party tools or forks hosted under `https
 | `third_party/MACLib` | https://github.com/Snesnopic/MACLib | Yes | `ApeProcessor`: Monkey's Audio decoding, insane-level recompression, APEv2 tags, and verification. |
 | `third_party/mozjpeg` | https://github.com/mozilla/mozjpeg.git | No | Built via `ExternalProject_Add` (installed headers isolated per build dir). Used by `jpeg_transcode.cpp` (`JpegProcessor`, `MngProcessor`), `jpegultrascancpp`, `audio_metadata_util.cpp`, `qpdf`, and `libtiff`. |
 | `third_party/mp3packercpp` | https://github.com/Snesnopic/mp3packercpp.git | Yes | `MpegProcessor`: lossless MP3 bitstream repacking and PCM decode for `raw_equal()`. |
-| `third_party/mseedout` | https://github.com/Snesnopic/mseedout | Yes | `MseedProcessor`: MiniSEED optimization. Its nested `third_party/libmseed` supplies `libmseed` (`MseedProcessor`) and `yyjson` (`JsonProcessor`). |
+| `third_party/mseedout` | https://github.com/Snesnopic/mseedout | Yes | `MseedProcessor`: MiniSEED optimization. Its nested `third_party/libmseed` supplies `libmseed` (`MseedProcessor`); the copy of yyjson libmseed bundles is replaced by `third_party/yyjson`. |
 | `third_party/openjpeg` | https://github.com/uclouvain/openjpeg.git | No | `Jp2Processor`: JPEG 2000 lossless decoding, re-encoding, and verification. |
 | `third_party/optigif` | https://github.com/Snesnopic/optigif | Yes | `OptigifProcessor`: GIF frame-structure and LZW dictionary-restart optimization. |
 | `third_party/optivorbis` | https://github.com/OptiVorbis/OptiVorbis | No | `OggProcessor` (via `libchisel/rust_bridge` and Corrosion): lossless Ogg Vorbis optimization when `ENABLE_OPTIVORBIS=ON`. |
@@ -41,6 +41,7 @@ Fourteen of the 36 submodules are first-party tools or forks hosted under `https
 | `third_party/wavpack` | https://github.com/dbry/WavPack.git | No | `WavPackProcessor`: WavPack decoding, very-high recompression, and verification. |
 | `third_party/woff2` | https://github.com/google/woff2.git | No | `Woff2Processor`: WOFF2 decompression to sfnt/TTF, recompression, and verification (links `libjxl`'s Brotli). |
 | `third_party/xz` | https://github.com/tukaani-project/xz.git | No | `LzmaProcessor` (`.xz`/`.lzma` decoding, BCJ/LZMA2 encoding, verification), `ChdProcessor` (raw LZMA1 hunks via `LZMA_FILTER_LZMA1EXT`), and `libarchive` LZMA/XZ support. |
+| `third_party/yyjson` | https://github.com/ibireme/yyjson.git | No | `JsonProcessor`: strict parsing with raw numbers, minified writing, and verification. Also built in place of the copy libmseed bundles, so one yyjson is linked. |
 | `third_party/zlib` | https://github.com/madler/zlib.git | No | `PngProcessor`, `ZopfliPngProcessor`, `png_structure.cpp`, `SwfProcessor`, `WoffProcessor`, `MngProcessor`, `PdfProcessor`, `zip_rewriter.cpp`, `mkv_tracks.cpp`, `processor_executor.cpp` (`crc32`), `libpng`, `libarchive`, `qpdf`. |
 | `third_party/zopfli` | https://github.com/Snesnopic/zopfli.git | Yes | `ZopfliPngProcessor` (`libzopflipng` + bundled `lodepng`), `ZopfliCompressor` (`PdfProcessor`, `GzProcessor`, `SwfProcessor`, `WoffProcessor`, `MngProcessor`, `ChdProcessor`, `CsoProcessor`, `zip_rewriter.cpp`, `tiff_rewriter.cpp`), and `qpdf`. The Snesnopic fork adds thread-pool parallelization hooks (`parallel_for`, `stop_requested`) and speed optimizations that preserve byte-identical output. |
 | `third_party/zstd` | https://github.com/facebook/zstd.git | No | `ZstdProcessor` (`.zst` streaming decode/encode/verify), `ZarchiveProcessor` (64 KiB block decode and levels 19/22), and `libarchive` zstd support. |
@@ -61,6 +62,7 @@ Fourteen of the 36 submodules are first-party tools or forks hosted under `https
 - **zlib** [`09a1572`](https://github.com/madler/zlib/commit/09a1572) (1.3.2 plus 4 commits of `develop`) → 1.4 (commit [`4b1251f`](https://github.com/Snesnopic/chisel/commit/4b1251f)). 1.4 fixes a `gzwrite()` buffer overflow (CVE-2026-85091), out-of-bounds pointer arithmetic in `infback9()` (CVE-2026-4738), a window write overrun after `inflateSync()`, writes past the buffer in `inflateGetDictionary()` and after repeated `deflatePrime()` calls, and copies of uninitialized memory from `inflateBack()` on invalid data. A build folder configured with the older zlib has to regenerate libpng's `pnglibconf.h`, which records zlib's version (`PNG_ZLIB_VERNUM`): otherwise libpng stops with "The include path of <zlib.h> is incorrect". A fresh build is unaffected.
 - **zstd** 1.5.7 → 1.6.0 (commit [`4b1251f`](https://github.com/Snesnopic/chisel/commit/4b1251f)). Among its fixes: streaming decompression of malformed data could expose uninitialized memory (`ZstdProcessor` decodes `.zst` as a stream). Legacy format support is now off by default, as chisel already built it.
 - Both checked with `chsl` built before and after (`--verify-checksums`, 4 threads): 43 WOFF, `.zst`, `.tar.zst` and zip-family files, the 132-file Drive sample (PDF, PNG, MNG, SWF, OOXML, ODF, EPUB, JAR) and a 2.8 GB WUA, whose blocks are re-encoded at zstd levels 19 and 22, come out md5-identical, with no `[ERROR]` in either build.
+- **yyjson** 0.13.0 added as its own submodule (commit [`1288a91`](https://github.com/Snesnopic/chisel/commit/1288a91)). Until then `JsonProcessor` used the yyjson 0.12.0 that libmseed bundles, found through libmseed's folder on the include path. libmseed has no option for an external yyjson, so chisel's build drops libmseed's `yyjson.c` and compiles libmseed against the new header, leaving one yyjson in the link. 0.13.0 fixes an uninitialized read when parsing numbers and integer truncation on extremely large numbers. 277 real JSON files and 51 miniSEED files, 6 of them with JSON extra headers, come out md5-identical to the build before (`--verify-checksums`, no `[ERROR]`).
 
 ## Bundled non-submodule headers
 
