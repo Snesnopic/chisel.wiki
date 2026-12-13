@@ -42,8 +42,7 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
-- `raw_equal(a, b)`: implemented (decodes both files with `decode_lzma()` and compares the raw bytes), but unreachable from `ProcessorExecutor` because `can_recompress()` is `false` (see [Verification](Verification)).
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 - **Always-on rebuild verification**: because `checks_own_rebuild()` is `false`, `ProcessorExecutor` runs `compare_reextraction()` in Phase 3, re-extracting the rebuilt stream and checking that the inner file's size, CRC32, and 64-bit FNV-1a fingerprint match what went into `finalize_extraction()`.
 
 ## Damaged and unusual input

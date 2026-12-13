@@ -48,7 +48,7 @@
 
 - `checks_own_rebuild()`: `true` (runs built-in verification before returning from `finalize_extraction()`):
   - **Primary path (`compare_zip_manifest`)**: re-parses the rebuilt ZIP with `read_layout()`, checks identical entry count, physical order, archive comment, masked local and central headers (ignoring `0xA220`, alignment fields, and rewritten size/CRC/offset/method/version fields), stored-entry alignment, and data descriptor format. Verifies verbatim-copied entries byte-for-byte against the source, inflates and byte-compares every rewritten entry against its file on disk with CRC-32 check, and finally opens and reads all entries through an independent `libarchive` pass (`zip:!mac-ext`). Any discrepancy removes the temporary file and throws `std::runtime_error`.
-- `get_raw_checksum()`: returns `""`. `raw_equal()` is not overridden and is never called by `ProcessorExecutor` because `can_recompress()` is `false` (see [Verification](Verification)).
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 
 ## Damaged and unusual input
 

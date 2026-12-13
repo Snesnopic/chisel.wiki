@@ -43,7 +43,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: locates the top-level `movi` `LIST` in both files (`find_movi()`) and compares its payload bytes (`data_start`, `data_size`) in 1 MiB chunks (`movi_bytes_equal()`). Logs a `Warning` and returns `false` on any exception.
 - **Internal check**: upfront `idx1` offset calibration aborts cleanup before writing if the file's offset convention is ambiguous (see [Verification](Verification)).
 

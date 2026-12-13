@@ -49,8 +49,7 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
-- `raw_equal(a, b)`: implemented (`parse_mime_memory()` parses both files into `TextChunk` strings and canonical-Base64-decoded byte vectors and checks exact sequence equality), but **unreachable** from Phase 2 because `can_recompress()` is `false` (see [Verification](Verification)).
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 - **Automatic rebuild check**: `checks_own_rebuild()` is `false`, so in Phase 3 `ProcessorExecutor` automatically runs `compare_reextraction()`, confirming that re-running `prepare_extraction()` on the rebuilt MIME file yields the exact same multiset of attachment fingerprints.
 
 ## Damaged and unusual input

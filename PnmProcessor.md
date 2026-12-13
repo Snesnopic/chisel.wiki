@@ -36,7 +36,6 @@ A `P4` input gives a `P4` output of the same size apart from comments and whites
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: decodes both files, through `stbi_load_from_file(..., 0)` when the file starts `P5`/`P6` and through `decode_ascii_or_bitmap_pnm()` otherwise (bitmaps as 8-bit gray, `0` black and `255` white), and compares width, height, channel count and the pixel buffers for exact equality. A file that doesn't decode compares as different.
 - No separate post-write read-back is performed inside `recompress()`.
 

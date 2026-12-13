@@ -40,7 +40,6 @@
 ## Verification
 
 - **Internal checks inside `recompress()`**: checks for sibling `-wal`/`-shm`/`-journal` files before and after `VACUUM INTO`, verifies the input's `(size, mtime)` stamp did not change during the lockless immutable read, and verifies header bytes 18–19 and absence of sidecars after restoring WAL mode.
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` (used by `--verify-checksums`): opens both databases read-only with `?immutable=1` and compares the deterministic dumps produced by `dump_sqlite_db()`:
   - Header fields read as big-endian 32-bit integers at offsets `16`, `20`, `44`, `48`, `52 != 0` (auto-vacuum flag), `56`, `60`, `64`, and `68` (covering page size, write/read format versions, reserved space, payload fractions, schema format, page cache size, auto-vacuum, encoding, `user_version`, incremental vacuum, and `application_id`).
   - Output of `PRAGMA integrity_check;` and `SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY name;`.

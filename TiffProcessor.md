@@ -47,7 +47,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: calls `compare_tiff(a, b, /*with_tags=*/false)`, verifying identical byte order, BigTIFF flag, IFD count, strip/tile count, decoded strip/tile bytes via `libtiff` (falling back to stored strip/tile byte equality for IFDs `libtiff` cannot decode), `JPEGInterchangeFormat` thumbnails, and sub-IFD stored image data and thumbnails.
 - **Internal read-back check (always on)**: `rewrite_tiff()` calls `tiff_internal::compare(input, output, /*with_tags=*/true, drop)`, additionally verifying that every non-encoding, non-dropped IFD entry (and sub-IFD entry) keeps the exact same tag, type, count, and raw bytes.
 

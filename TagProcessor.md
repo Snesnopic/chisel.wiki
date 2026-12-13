@@ -33,7 +33,7 @@ Because `can_recompress()` is `false`, `TagProcessor` runs only Phases 1 and 3 o
    - **DSF and DSDIFF**: replaces `APIC` frames preserving original text encoding and ID3v2 version (`v4` for 2.4, `v3` for older) and saves (`dsfFile->save(version)` / `dsdiffFile->save(ID3v2, StripNone, version)`).
    - **TrueAudio**: if the existing ID3v2 tag is older than 2.4, leaves the file unmodified (returning `true` without saving, because TagLib only writes TrueAudio ID3v2 tags as 2.4); otherwise replaces `APIC` frames and calls `ttaFile->save()`.
    - **Musepack**: removes existing `"COVER ART "` items from the APEv2 tag (`APETag(true)`), writes each optimized cover under its saved key (`"<description>\0<image bytes>"`), and calls `mpcFile->save()`.
-4. `recompress()` delegates to `AudioMetadataUtil::placeholderCopyRecompress()` and is never called by `ProcessorExecutor` because `can_recompress()` is `false`.
+4. `recompress()` is `ContainerProcessor`'s (it throws `std::logic_error`) and is never called by `ProcessorExecutor` because `can_recompress()` is `false`.
 
 ## What is preserved
 
@@ -46,8 +46,7 @@ Because `can_recompress()` is `false`, `TagProcessor` runs only Phases 1 and 3 o
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
-- `raw_equal()`: inherits the base default; unreachable from Phase 2 because `can_recompress()` is `false`.
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 - **Phase 3 rebuild check**: `checks_own_rebuild()` is `false`, so `ProcessorExecutor` automatically runs `compare_reextraction()` on every rebuilt file to verify that all reinserted cover images read back with identical size, CRC32, and FNV-1a hash (see [Verification](Verification)).
 
 ## Damaged and unusual input

@@ -52,7 +52,6 @@ As a mixed processor, `MkvProcessor` runs across all three phases of the [Proces
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` delegates to `compare_mkv_tracks(a, b)` ([`libchisel/src/utils/mkv_tracks.cpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/src/utils/mkv_tracks.cpp)), an independent EBML/Matroska parser that does not rely on `libmkclean`, `libebml`, or `libmatroska`:
   - Parses the EBML header and single `Segment` (requiring no trailing data after the segment and at least one `Tracks` element; elements above `kMaxElement` = 1 GiB cannot be verified).
   - Supports `SimpleBlock`, `BlockGroup` (`Block`, `BlockAdditions`/`BlockMore`, `DiscardPadding`), unknown-size `Cluster`s, all four Matroska lacing modes (none, Xiph, fixed-size, EBML), header-removal compression (`algo == 3`), and zlib compression (`algo == 0`, inflated with `zlib`).

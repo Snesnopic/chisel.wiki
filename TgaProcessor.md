@@ -34,7 +34,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: decodes both files to 4-channel `RGBA8` via `stbi_load_from_file(..., 4)` (`decode_tga_rgba8()`) and compares width, height, channel count, and RGBA8 pixel buffers.
 - No separate post-write read-back is performed inside `recompress()`.
 

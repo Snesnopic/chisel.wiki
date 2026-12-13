@@ -62,7 +62,7 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`. Because `can_recompress()` is `false`, `ProcessorExecutor` does not call `raw_equal()` in Phase 2 (see [Verification](Verification)).
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 - **Always-on rebuild verification (`checks_own_rebuild() == true`)**:
   - **ZIP path (`compare_zip_manifest`)**: re-parses the rebuilt ZIP with `read_layout()`, verifies identical entry count, archive comment, entry order, data descriptors, masked central and local headers (ignoring only fields a rewrite may update, `0xA220`, and alignment padding), stored-entry alignment, byte-for-byte equality of verbatim entries, full inflate + byte-by-byte + CRC32 equality of every extracted entry against its file on disk, and independently reads all entries (and inflates them when all entries are plain stored/deflate) through `libarchive` (`zip:!mac-ext`).
   - **`libarchive` path (`compare_archive_manifest`)**: re-opens the rebuilt archive via `libarchive` and checks entry-by-entry that pathname, file type, symlink/hardlink targets, and decompressed bytes match the manifest and extracted files in exact order.

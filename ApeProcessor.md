@@ -47,7 +47,6 @@ As a mixed processor, `ApeProcessor` runs across all three phases of the [Proces
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: decodes both files via `decode_ape_pcm()`, which:
   1. Wraps each path in `ApeExtensionGuard`: because `CreateIAPEDecompress()` refuses paths whose extension is not `.ape`, `.mac`, or `.apl` (failing on the executor's `.tmp` outputs), `ApeExtensionGuard` creates a temporary `.ape` hard link (in the temp directory, falling back to the file's directory, then to a copy) and removes it on scope exit.
   2. Opens the file with `CreateIAPEDecompress(..., &err, true, true, false)` (full header analysis and CRC verification enabled).

@@ -39,7 +39,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: fast-paths byte-for-byte equality; otherwise parses both datastreams, checks identical `jng` flag, segment count, `tail` bytes, and per-segment type; compares non-stream segments verbatim (`stored`), `IDAT` runs by exact equality of `inflate_whole()`, and `JDAT`/`JDAA` runs by `mozjpeg` pixel decoding via `jpeg::decode_pixels()`.
 - No separate post-write read-back is performed inside `recompress()` (beyond `jpeg::transcode()`'s `clean` check).
 

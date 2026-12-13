@@ -42,7 +42,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` (called in Phase 2 when `--verify-checksums` is set): checks header size (`>= 44`), matching `numTables`, and for every table entry in order verifies identical `tag`, `origLength`, and decompressed (or uncompressed) table bytes. If both files carry valid, inflatable metadata blocks, also verifies that the inflated metadata bytes match.
 - No separate post-write read-back is performed inside `recompress()`.
 

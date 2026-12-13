@@ -39,7 +39,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: decodes both files via `libjxl` into a 4-channel `JXL_TYPE_UINT8` (`RGBA8`) buffer (`decode_jxl_rgba8()`) and compares width, height, and the RGBA8 pixel buffer.
 - No separate post-write read-back is performed inside `recompress()`.
 

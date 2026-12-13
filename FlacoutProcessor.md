@@ -54,7 +54,6 @@ Because both `can_recompress()` and `can_extract_contents()` are `true`, `Flacou
 
 ## Verification
 
-- `get_raw_checksum()`: reads the `STREAMINFO` block via `FLAC__metadata_get_streaminfo()` and returns its 16-byte raw audio MD5 as a 32-character lowercase hexadecimal string (throws `std::runtime_error` if `STREAMINFO` cannot be read).
 - `raw_equal(a, b)`: used by `ProcessorExecutor` when `--verify-checksums` is set (see [Verification](Verification)). Strips any leading foreign ID3v2 tags and trailing zero padding into a temporary file via `AudioMetadataUtil::foreignId3v2Tags()` and `writeWithHead()` (because `libFLAC` does not skip zero padding after ID3v2 tags), decodes both streams to `int32_t` PCM using `decode_flac_pcm()` (in `flacout_processor.cpp`), and compares sample rate, channel count, bits per sample, and every PCM sample.
 - **Phase 3 rebuild check**: `checks_own_rebuild()` is `false`, so `ProcessorExecutor` automatically runs `compare_reextraction()` on the rebuilt file to verify that every reinserted cover image reads back with identical size, CRC32, and FNV-1a hash.
 

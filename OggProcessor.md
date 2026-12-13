@@ -95,7 +95,6 @@ As a mixed processor, `OggProcessor` runs across all three phases of the [Proces
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` dispatches by stream type (see [Verification](Verification)):
   1. **Ogg FLAC**: tries `decode_ogg_pcm()` via `libFLAC` on both files. If both return non-empty PCM, compares sample rate, channels, bit depth, and `int32_t` PCM samples. If only one decodes as Ogg FLAC, returns `false`.
   2. **Theora**: requires both files to carry Theora with identical `streams` counts; runs `rehuff_theora::decode_digest()` on both and checks equality, plus checks `hash_non_theora_streams()` (per-serial 64-bit FNV-1a hash over every non-Theora page payload).

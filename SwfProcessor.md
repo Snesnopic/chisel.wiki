@@ -21,7 +21,7 @@
    - `CWS` (zlib-compressed): computes `expected_size = uncompressed_file_size > 8 ? uncompressed_file_size - 8 : 0` and inflates bytes `8..end` via `zlib`'s `uncompress()` (`inflate_swf()`), resizing the output buffer to the inflated length.
    - `ZWS` (LZMA-compressed): logs a `Warning` (`"lzma swf (ZWS) not supported, skipping"`) and returns without writing `output_path`.
 3. **Zopfli zlib compression**: compresses `uncompressed_payload` via `ZopfliCompressor::compress(..., ZopfliFormat::ZLIB)` (`ZopfliZlibCompress` with `blocksplitting = 1`, integrated with `ThreadPool::parallel_for_c` and `stop_requested_c`):
-   - Uses `options.iterations` (default `15`) when `uncompressed_payload.size() < 200000` (`kLargeSwfPayloadThreshold`).
+   - Uses `options.iterations` (default `15`) when `uncompressed_payload.size() < 200000` (`ProcessingOptions::kZopfliLargeData`).
    - Uses `options.iterations_large` (default `5`) when `uncompressed_payload.size() >= 200000`.
 4. **Output assembly**: writes an 8-byte `CWS` header (`"CWS"`, original `version` byte, little-endian `uint32_t(uncompressed_payload.size() + 8)`) followed by `compressed_payload`. On `Interrupted` or any exception, removes any partial `output_path` and rethrows.
 
@@ -36,7 +36,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: reads both files into memory, requires both to be at least 8 bytes with identical `version` bytes (`data[3]`), and compares their uncompressed payloads byte-for-byte (`FWS` bytes from offset `8`, or `CWS` inflated via `inflate_swf()` with `declared_size > 8 ? declared_size - 8 : 0`). Returns `false` on `ZWS`, unknown signatures, or any exception (see [Verification](Verification)).
 - No separate post-write read-back is performed inside `recompress()`.
 
@@ -49,7 +48,7 @@
 
 ## Design choices
 
-- **Zopfli over plain zlib**: switched from standard `zlib` to `ZopfliCompressor` in commit [`6ee4898`](https://github.com/Snesnopic/chisel/commit/6ee4898), using the same `200,000`-byte threshold (`kLargeSwfPayloadThreshold`) as `PdfProcessor` to switch between `options.iterations` and `options.iterations_large`.
+- **Zopfli over plain zlib**: switched from standard `zlib` to `ZopfliCompressor` in commit [`6ee4898`](https://github.com/Snesnopic/chisel/commit/6ee4898), using the same `200,000`-byte threshold (`ProcessingOptions::kZopfliLargeData`) as `PdfProcessor` to switch between `options.iterations` and `options.iterations_large`.
 - **Guarding `declared_size <= 8` underflow**: added in commit [`7ac53d9`](https://github.com/Snesnopic/chisel/commit/7ac53d9) so malformed `CWS` headers whose 32-bit uncompressed length is `<= 8` do not underflow when subtracting the 8-byte header size.
 - **Skipping `ZWS` (LZMA SWF)**: left unsupported to avoid the separate LZMA SWF header/framing setup.
 

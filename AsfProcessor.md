@@ -48,7 +48,6 @@ As a mixed processor, `AsfProcessor` runs across all three phases of the [Proces
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: locates the top-level `Data Object` (`kDataObject`) in both files (`find_data_object()`) and compares the entire object (header and payload) byte-for-byte in 1 MiB chunks (`data_object_bytes_equal()`). Logs a `Warning` and returns `false` on any exception (such as a missing `Data Object`).
 - **Phase 3 rebuild check**: `ProcessorExecutor` automatically runs `compare_reextraction()` on the rebuilt file (see [Verification](Verification)).
 

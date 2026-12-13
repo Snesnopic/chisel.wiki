@@ -30,7 +30,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` (used by `--verify-checksums`): first checks raw byte equality (`read_file(a) == read_file(b)`) so non-strict files left untouched compare equal without parsing. Otherwise parses both files with `yyjson_read_file(..., YYJSON_READ_NUMBER_AS_RAW, nullptr, nullptr)`, writes both minified with `yyjson_write(..., 0, ...)`, and compares the resulting byte buffers with `memcmp`.
 - No internal read-back check is performed inside `recompress()`.
 

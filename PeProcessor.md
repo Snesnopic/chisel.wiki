@@ -56,8 +56,7 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
-- `raw_equal(a, b)`: implemented as raw byte equality (`read_file(a) == read_file(b)`), but unreachable from `ProcessorExecutor` because `can_recompress()` is `false` (see [Verification](Verification)).
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 - **Always-on rebuild verification**: because `checks_own_rebuild()` is `false`, `ProcessorExecutor` runs `compare_reextraction()` in Phase 3, re-extracting every resource from the rebuilt PE file and verifying that the sorted multiset of fingerprints (size, CRC32, 64-bit FNV-1a) matches the resources written in.
 
 ## Damaged and unusual input

@@ -60,7 +60,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`:
   - Decodes both primary images to interleaved 8-bit pixels via `mozjpeg` (`jpeg::decode_pixels()`) and checks width, height, channel count, and pixel equality.
   - Parses both layouts with `jpeg::parse_layout()` (if `a` fails `parse_layout()`, returns `!first_image_end(da) || da == db`).

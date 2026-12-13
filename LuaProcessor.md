@@ -36,7 +36,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` (used by `--verify-checksums`): if either file is not recognized Lua 5.1–5.3 bytecode, falls back to exact byte equality (`da == db`). Otherwise runs `strip_debug()` on both files and requires both results to be non-empty and byte-identical (`sa == sb`).
 - No internal read-back check is performed inside `recompress()`.
 

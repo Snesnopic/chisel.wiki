@@ -49,7 +49,6 @@ Chunk extraction is performed by `source_chunks()` (which captures the first `IC
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: reads both files, checks `WebPGetFeatures()` and equal `has_animation` flags:
   - **Static**: decodes both to RGBA8 via `WebPDecodeRGBAInto()` and compares width, height, and pixel buffers.
   - **Animated (`animated_frames_equal()`)**: decodes both via `WebPAnimDecoder` (`MODE_RGBA`) and compares `canvas_width`, `canvas_height`, `loop_count`, `frame_count`, and every frame's cumulative timestamp and composited RGBA8 pixel buffer.

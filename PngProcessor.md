@@ -51,7 +51,6 @@ Chunk retention is controlled by `png::carried_chunks()` ([`libchisel/src/utils/
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: decodes both files to big-endian RGBA16 via `libpng` (`read_png_frames(..., true)`), comparing canvas dimensions, animation flag, `num_plays`, `first_frame_hidden`, frame count, every frame's dimensions, `fcTL` fields, and RGBA16 pixel buffers, plus exact equality of `png::trailing_data()` after `IEND`.
 - Because `PngProcessor` is `candidates[0]` in the PNG chain, `ProcessorExecutor` uses `PngProcessor::raw_equal()` to verify the combined output of `PngProcessor` + `ZopfliPngProcessor` when `--verify-checksums` is set.
 - `PngProcessor` does not perform a separate post-write read-back inside `recompress()`.

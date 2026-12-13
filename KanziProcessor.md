@@ -35,14 +35,13 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
-- `raw_equal(a, b)`: implemented (decompresses both `.knz` files via `kanzi::BlockDecompressor` into temporary `stream.raw` files and compares the raw byte vectors), but unreachable from `ProcessorExecutor` because `can_recompress()` is `false` (see [Verification](Verification)).
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 - **Always-on rebuild verification**: because `checks_own_rebuild()` is `false`, `ProcessorExecutor` runs `compare_reextraction()` in Phase 3, re-extracting the rebuilt `.knz` file and confirming that `stream.raw`'s size, CRC32, and 64-bit FNV-1a fingerprint match what went into `finalize_extraction()`.
 
 ## Damaged and unusual input
 
 - **Damaged stream**: a decompress status the stream itself causes (`ERR_INVALID_FILE`, `ERR_STREAM_VERSION`, `ERR_PROCESS_BLOCK`, `ERR_CRC_CHECK`, `ERR_INVALID_CODEC`, `ERR_BLOCK_SIZE`, `ERR_READ_FILE`, and `ERR_UNKNOWN`, which `BlockDecompressor` returns for an exception thrown while decoding blocks) is logged as a `Warning` (`"Damaged Kanzi stream (status N), left as is"`); other statuses (files that can't be opened or written) and exceptions as `Error`. Either way `prepare_extraction()` removes its `temp_dir` and returns `std::nullopt` (`SkipReason::NothingToDo`). Since 2.2.0 (commit [`76bac98`](https://github.com/Snesnopic/chisel/commit/76bac98)); before, every failure was an `[ERROR]` without the file's name and left its `temp_dir` behind.
-- **Direct `recompress()` call**: throws `std::logic_error("KanziProcessor does not support direct recompression.")`.
+- **Direct `recompress()` call**: throws `std::logic_error("KanziProcessor only rebuilds containers")` (`ContainerProcessor`).
 
 ## Design choices
 

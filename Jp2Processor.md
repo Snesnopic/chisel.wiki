@@ -45,7 +45,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: decodes both files via OpenJPEG with `OPJ_DPARAMETERS_IGNORE_PCLR_CMAP_CDEF_FLAG` (`decode_raw()`) and verifies exact equality of image area `{x0, y0, x1, y1}`, every component's `{w, h, dx, dy, prec, sgnd}`, and every component's `OPJ_INT32` sample vector (`comp.w * comp.h` values).
 - No separate post-write read-back is performed inside `recompress()`.
 

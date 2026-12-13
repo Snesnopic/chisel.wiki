@@ -47,7 +47,7 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`. `raw_equal()` is not overridden and is never called by `ProcessorExecutor` because `can_recompress()` is `false` (see [Verification](Verification)).
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 - **Automatic rebuild check**: `checks_own_rebuild()` is `false`, so in Phase 3 `ProcessorExecutor` automatically runs `compare_reextraction()`, confirming that re-extracting every entry from the rebuilt `.rdb` file produces the exact same multiset of payload fingerprints.
 
 ## Damaged and unusual input

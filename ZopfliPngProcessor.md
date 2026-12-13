@@ -42,7 +42,6 @@ Uses the same `png::carried_chunks()` rules ([`libchisel/src/utils/png_structure
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: decodes the primary image of both files to big-endian RGBA16 via `libpng` (`decode_png_rgba16()`) and compares width, height, RGBA16 pixel buffers, and `png::trailing_data()` after `IEND`. (In the chain, `ProcessorExecutor` calls `candidates[0]->raw_equal()`, which is [PngProcessor](PngProcessor)'s APNG-aware `raw_equal()`, rather than `ZopfliPngProcessor::raw_equal()`.)
 - No separate post-write read-back is performed inside `recompress()`.
 

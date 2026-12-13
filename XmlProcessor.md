@@ -51,7 +51,6 @@ Because `XmlProcessor` is a mixed [container](Containers), Phase 1 extracts embe
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` (called in Phase 2 when `--verify-checksums` is set): fast-paths byte equality (`*text_a == *text_b`); otherwise parses both files with [pugixml](https://github.com/zeux/pugixml) using verbatim flags (`parse_cdata | parse_pi | parse_comments | parse_declaration | parse_doctype | parse_ws_pcdata` — disabling entity unescaping, line-ending normalization, and attribute whitespace normalization), flattens both trees in document order with node depths, and checks that every node's depth, type, name, value, and ordered attribute names and values match identically.
 - **Phase 3 rebuild check**: `checks_own_rebuild()` is `false`, so `ProcessorExecutor` automatically runs `compare_reextraction()` on any rebuilt XML containing reinserted `data:` URIs.
 

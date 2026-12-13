@@ -51,7 +51,6 @@ Block layout and codec flag rules follow `maxcso`'s `input.cpp` and `README_CSO.
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` (called in Phase 2 when `--verify-checksums` is set):
   - For files that `open_image()` cannot rewrite (unsupported version, empty, or damaged), falls back to streaming byte-for-byte comparison in 1 MiB chunks.
   - Otherwise verifies exact equality of the 24-byte header, the pre-block gap `[index_end, pos(0))`, and trailing bytes `[pos(blocks), size)`.

@@ -32,7 +32,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: reads both files into memory and calls `gif_animations_equal()` ([`libchisel/src/utils/stb_image_impl.cpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/src/utils/stb_image_impl.cpp)):
   - Streams each GIF one rendered RGBA canvas at a time via `stb_image`'s internal `stbi__gif_load_next()` (from the `Snesnopic/stb` fork fixing a GIF LZW dictionary bug), keeping memory bounded regardless of frame count.
   - Collapses consecutive frames that render byte-identical canvases into a single "moment" with their delays summed.

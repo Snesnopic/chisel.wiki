@@ -54,7 +54,6 @@
   - for MiniSEED 2, exact reproduction of `v2_signature()` with no unsupported blockettes,
   - for every individual sample, exact timestamp equality (`ms_sampletime()`) against its original record.
   Any failing candidate is discarded in favor of the next candidate or the original raw records.
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` (used by `--verify-checksums`): unpacks both files into `MS3TraceList` structures using `libmseed`'s thread-safe `ms3_readtracelist(..., MSF_UNPACKDATA, 0)` and compares:
   - trace ID count (`numtraceids`),
   - for each trace ID in order: `sid` (`strcmp`) and `numsegments`,

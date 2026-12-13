@@ -44,7 +44,6 @@ On non-Windows platforms, calling `recompress()` directly logs a `Warning` (`"cf
 ## Verification
 
 - **Built-in read-back (`verifyIdentical()` inside `optimizeCFBF()`)**: always runs on Windows after closing the output. Re-opens source and destination with `StgOpenStorage()` and verifies matching root `clsid`, `ctime`, and `mtime`, plus recursively matching `clsid`, `ctime`, `mtime`, and (for streams) `cbSize` for every child element. Does not compare stream bytes (only metadata and sizes).
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` (used by `--verify-checksums` on Windows): initializes COM, opens both files with `StgOpenStorage()`, checks root `clsid`, and recursively runs `compareContentIdentical()`, which verifies every sub-storage's `clsid` and reads every stream into memory for an exact byte-for-byte comparison (ignoring timestamps). On non-Windows platforms, returns `true`.
 
 ## Damaged and unusual input

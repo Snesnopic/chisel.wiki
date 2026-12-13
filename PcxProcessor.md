@@ -36,7 +36,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: decodes every page of both files (single PCX or multi-page DCX up to 1024 pages) with `decode_pcx()` and compares the vectors of `(pixels, palette)` pairs for exact equality.
 - No separate post-write read-back is performed inside `recompress()`.
 

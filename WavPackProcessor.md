@@ -51,7 +51,6 @@ As a mixed processor, `WavPackProcessor` runs across all three phases of the [Pr
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`:
   - If either path has the `.wvc` extension, compares raw file bytes for equality.
   - Otherwise decodes both files to `int32_t` PCM via `decode_wavpack_pcm()` (`WavpackOpenFileInput(..., OPEN_TAGS | OPEN_WVC, 0)`, reading `65536`-sample blocks) and compares `sample_rate`, `channels`, `bits_per_sample`, and the full PCM sample vector. Returns `false` on any exception.

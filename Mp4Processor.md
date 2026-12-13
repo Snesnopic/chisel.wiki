@@ -52,7 +52,6 @@ As a mixed processor, `Mp4Processor` runs across all three phases of the [Proces
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: parses top-level boxes and `moov`/`trak`/`mdia`/`minf`/`stbl` in both files (`summarize()`) and verifies:
   1. Equal `trak` count (`track_count`).
   2. Identical `stsz`/`stz2` sample counts across all tracks (`sample_counts`).

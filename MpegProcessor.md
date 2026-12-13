@@ -54,7 +54,6 @@ As a mixed processor, `MpegProcessor` runs across all three phases of the [Proce
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: decodes both files to PCM with `mp3packer::decode_pcm()` and compares `channels`, `sample_rate`, and `samples`. On a decode exception, logs a `Warning` and returns `false`.
 - **Phase 3 rebuild check**: `ProcessorExecutor` automatically runs `compare_reextraction()` on the rebuilt file (see [Verification](Verification)).
 

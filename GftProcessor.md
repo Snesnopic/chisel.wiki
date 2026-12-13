@@ -35,8 +35,7 @@ Extracted image payloads are processed recursively by chisel's matching image pr
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
-- `raw_equal()`: inherits the base default; unreachable from Phase 2 because `can_recompress()` is `false` (see [Verification](Verification)).
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 - **Executor rebuild check**: `checks_own_rebuild()` is `false`, so `ProcessorExecutor` automatically runs `compare_reextraction()` in Phase 3, verifying that re-extracting the rebuilt GFT yields the exact same payload fingerprint (size, CRC32, FNV-1a).
 
 ## Damaged and unusual input

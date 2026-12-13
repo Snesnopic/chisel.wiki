@@ -39,8 +39,7 @@ Extracted `.png` blocks are processed recursively by [PngProcessor](PngProcessor
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
-- `raw_equal(a, b)`: implemented by parsing both files into `(ostype, payload)` blocks (`parse_icns_blocks()`), requiring matching block counts and `ostype`s, and comparing each pair of payloads as `stb_image`-decoded RGBA8 pixels when `stb_image` can decode both (falling back to raw byte equality for non-PNG payloads). Because `can_recompress()` is `false`, `ProcessorExecutor` never invokes `raw_equal()` in Phase 2 (see [Verification](Verification)).
+- `raw_equal()`: `ContainerProcessor`'s, never called by `ProcessorExecutor` since `can_recompress()` is `false` (see [Verification](Verification)).
 - **Executor rebuild check**: `checks_own_rebuild()` is `false`, so `ProcessorExecutor` automatically runs `compare_reextraction()` in Phase 3, verifying that re-extracting the rebuilt ICNS produces the exact same sorted multiset of block fingerprints.
 
 ## Damaged and unusual input
@@ -55,7 +54,6 @@ Extracted `.png` blocks are processed recursively by [PngProcessor](PngProcessor
 ## Design choices
 
 - **Container extraction to existing image processors**: unpacks PNG and JP2 blocks rather than embedding icon-specific encoders, reusing chisel's PNG and JPEG 2000 pipelines (commit [`90ed971`](https://github.com/Snesnopic/chisel/commit/90ed971)).
-- **Hybrid `raw_equal()` fallback**: decodes PNG blocks via `stb_image` and falls back to raw byte comparison for opaque Apple RLE and plist blocks (commit [`3f71eae`](https://github.com/Snesnopic/chisel/commit/3f71eae)).
 
 ## Measured results
 
@@ -65,11 +63,9 @@ No measurements are documented for this processor.
 
 - Does not recompress legacy Apple RLE-encoded icon blocks or 8-bit masks; only embedded PNG and RFC 3745 JP2 blocks are optimized.
 - Non-PNG/non-JP2 blocks (including any `TOC ` table-of-contents block) are re-embedded verbatim without updating internal block-size fields if present.
-- `raw_equal()` is never called by `ProcessorExecutor` because `can_recompress()` is `false`.
 - Does not detect digital signatures (`is_signed()`).
 
 ## Source
 
 - Header: [`libchisel/include/icns_processor.hpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/include/icns_processor.hpp)
 - Implementation: [`libchisel/src/processors/icns_processor.cpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/src/processors/icns_processor.cpp)
-- Shared `stb` translation unit (used by `raw_equal()`): [`libchisel/src/utils/stb_image_impl.cpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/src/utils/stb_image_impl.cpp)

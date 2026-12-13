@@ -45,7 +45,6 @@ Extracted thumbnails and smart objects are handed recursively to chisel's matchi
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: fast-paths byte-for-byte equality; otherwise parses both files and checks `rebuild(a, {.repack = true}) == rebuild(b, {.repack = true})`. Because `pack_row()` is deterministic, any two documents with identical structure and identical decoded RLE channel bytes produce identical canonical outputs.
 - **Container rebuild checks**: `finalize_extraction()` verifies every asset's count, size, and hash before reinserting; `ProcessorExecutor` additionally runs `compare_reextraction()` (because `checks_own_rebuild()` is `false`) to verify that re-extracting the rebuilt file yields the exact same multiset of asset fingerprints.
 

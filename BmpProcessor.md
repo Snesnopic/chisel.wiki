@@ -39,7 +39,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`: opens both files with `bmplib`, loads the color palette via `bmpread_load_palette()` whenever `bmpread_num_palette_colors() > 0` (`num_colors * 4` bytes), decodes the pixel buffer via `bmpread_load_image()`, and checks exact equality of both pixel buffers and palette buffers.
 - No separate post-write read-back is performed inside `recompress()`.
 

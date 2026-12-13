@@ -54,7 +54,6 @@ The CHD v5 layout, Huffman trees, CD sector ECC (error-correcting code), and cod
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)`:
   - For files that `open_image()` cannot rewrite (non-v5, damaged, or unsupported layout), falls back to streaming byte-for-byte comparison.
   - Otherwise checks exact equality of the 124-byte header with `mapoffset` (bytes 40–47) zeroed, `map.firstoffs`, `map.crc`, all metadata bytes `[124, firstoffs)`, and all `self`/`parent` hunk types and offsets.

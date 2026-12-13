@@ -39,7 +39,6 @@
 
 ## Verification
 
-- `get_raw_checksum()`: returns `""`.
 - `raw_equal(a, b)` (called in Phase 2 when `--verify-checksums` is set): calls `decode_cab_payload()` on both files, which reads all folders in order, decompresses every MSZIP `CFDATA` block via `mszip_decompress()` (checking `"CK"` magic and `cbUncomp`), appends non-MSZIP `CFDATA` block payloads verbatim, and compares the resulting concatenated byte buffers.
 - No separate post-write read-back is performed inside `recompress()`.
 
