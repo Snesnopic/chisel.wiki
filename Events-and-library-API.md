@@ -13,7 +13,7 @@ Because `ProcessorExecutor` publishes from `ThreadPool` worker threads, subscrib
 
 ## Lifecycle events
 
-All events and `SkipReason` are defined in [`libchisel/include/events.hpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/include/events.hpp). Every event except `InputAnalyzeCompleteEvent` carries `parent_container` (`std::optional<std::filesystem::path>`) directly after `path`.
+All events and `SkipReason` are defined in [`libchisel/include/events.hpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/include/events.hpp), with `is_unsupported(SkipReason)`: true for `Junk`, `Empty`, `Unsupported`, `NestingTooDeep` and `NothingToDo` (nothing chisel works on, which user interfaces may hide), false for files chisel handles but left as they are. Every event except `InputAnalyzeCompleteEvent` carries `parent_container` (`std::optional<std::filesystem::path>`) directly after `path`.
 
 ### Phase 1: Analysis
 
@@ -79,6 +79,7 @@ All setters return `Chisel&` for method chaining:
 
 - `bool isCompatible(const std::filesystem::path& path) const`: returns true if `path` is a regular file supported by MIME type or extension fallback.
 - `std::set<std::string_view> supportedExtensions() const`: returns all extensions declared by registered processors.
+- `FileCategory category(std::string_view extension) const`: the kind of file an extension is (`Archive`, `Audio`, `Database`, `Document`, `Font`, `Image`, `Scientific`, `Video`, or `Unknown` when no processor declares it), with or without the dot, in any case, as the first registered processor declaring it says.
 - `std::set<std::string_view> supportedMimeTypes() const`: returns all MIME types declared by registered processors.
 - `static std::string_view version()`: returns `CHISEL_VERSION`.
 - `void recompress(const std::vector<std::filesystem::path>& paths) const` (plus overloads for a single `std::filesystem::path` and `std::vector<std::string>`): blocks until the pipeline completes.

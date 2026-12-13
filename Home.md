@@ -33,4 +33,4 @@ Every processor page follows the same section layout:
 
 ## Branch covered
 
-This wiki describes the `development` branch of [Snesnopic/chisel](https://github.com/Snesnopic/chisel) at commit [`081694e`](https://github.com/Snesnopic/chisel/commit/081694e).
+This wiki describes the `development` branch of [Snesnopic/chisel](https://github.com/Snesnopic/chisel) at commit [`6b11d72`](https://github.com/Snesnopic/chisel/commit/6b11d72).
