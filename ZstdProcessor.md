@@ -1,12 +1,12 @@
 # ZstdProcessor
 
-`ZstdProcessor` is a pure stream container processor for Zstandard (`.zst`) files. It decompresses all concatenated zstd frames so chisel can recursively optimize the inner file (such as a `.tar` inside `.tar.zst`), then re-encodes the payload into a single zstd frame at maximum compression level `22`.
+`ZstdProcessor` is a pure stream container processor for Zstandard (`.zst`, `.tzst`) files. It decompresses all concatenated zstd frames so chisel can recursively optimize the inner file (such as a `.tar` inside `.tar.zst`), then re-encodes the payload into a single zstd frame at maximum compression level `22`.
 
 ## Formats
 
 | Extensions | MIME types |
 | :--- | :--- |
-| `.zst` | `application/zstd`, `application/x-zstd` |
+| `.zst`, `.tzst` | `application/zstd`, `application/x-zstd` |
 
 - `can_recompress()`: `false`
 - `can_extract_contents()`: `true`

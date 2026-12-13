@@ -1,12 +1,12 @@
 # PeProcessor
 
-`PeProcessor` is a pure container processor for Windows Portable Executable (PE32 and PE32+) binaries (`.exe`, `.dll`, `.ocx`, `.scr`, `.cpl`). It walks the PE resource directory (`.rsrc`), extracts leaf resource payloads (such as embedded PNG, JPEG, GIF, BMP, XML, or binary resources) into chisel's recursive pipeline, and compacts shrunk resources back into the `.rsrc` section while updating section headers, RVAs, `SizeOfImage`, and the PE checksum.
+`PeProcessor` is a pure container processor for Windows Portable Executable (PE32 and PE32+) binaries (`.exe`, `.dll`, `.ocx`, `.scr`, `.cpl`, `.sys`, `.drv`, `.bpl`, `.icl`, `.rll`, `.vbx`). It walks the PE resource directory (`.rsrc`), extracts leaf resource payloads (such as embedded PNG, JPEG, GIF, BMP, XML, or binary resources) into chisel's recursive pipeline, and compacts shrunk resources back into the `.rsrc` section while updating section headers, RVAs, `SizeOfImage`, and the PE checksum.
 
 ## Formats
 
 | Extensions | MIME types |
 | :--- | :--- |
-| `.exe`, `.dll`, `.ocx`, `.scr`, `.cpl` | `application/x-msdownload`, `application/vnd.microsoft.portable-executable` |
+| `.exe`, `.dll`, `.ocx`, `.scr`, `.cpl`, `.sys`, `.drv`, `.bpl`, `.icl`, `.rll`, `.vbx` | `application/x-msdownload`, `application/vnd.microsoft.portable-executable` |
 
 - `can_recompress()`: `false`
 - `can_extract_contents()`: `true`

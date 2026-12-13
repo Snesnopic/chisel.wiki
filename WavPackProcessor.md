@@ -6,7 +6,7 @@
 
 | Extensions | MIME types |
 | :--- | :--- |
-| `.wv`, `.wvp` | `audio/x-wavpack`, `audio/x-wavpack-correction` |
+| `.wv`, `.wvp`, `.wvc` | `audio/x-wavpack`, `audio/x-wavpack-correction` |
 
 - `can_recompress()`: `true`
 - `can_extract_contents()`: `true`

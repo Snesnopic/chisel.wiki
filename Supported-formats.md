@@ -4,7 +4,7 @@ The tables below list every file extension (`get_supported_extensions()`) and ev
 
 See [Format detection](Format-detection) for how chisel selects between MIME-type lookup and extension fallback.
 
-## Extensions (252)
+## Extensions (263)
 
 | Extension | Processors (chaining order) |
 | :--- | :--- |
@@ -13,6 +13,7 @@ See [Format detection](Format-detection) for how chisel selects between MIME-typ
 | `.3mf` | [OOXMLProcessor](OOXMLProcessor) |
 | `.7z` | [ArchiveProcessor](ArchiveProcessor) |
 | `.a` | [ArchiveProcessor](ArchiveProcessor) |
+| `.aab` | [ArchiveProcessor](ArchiveProcessor) |
 | `.adp` | [CfbfProcessor](CfbfProcessor) |
 | `.aif` | [TagProcessor](TagProcessor) |
 | `.aifc` | [TagProcessor](TagProcessor) |
@@ -28,6 +29,7 @@ See [Format detection](Format-detection) for how chisel selects between MIME-typ
 | `.avi` | [AviProcessor](AviProcessor) |
 | `.bar` | [ArchiveProcessor](ArchiveProcessor) |
 | `.bmp` | [BmpProcessor](BmpProcessor) |
+| `.bpl` | [PeProcessor](PeProcessor) |
 | `.br` | [BrotliProcessor](BrotliProcessor) |
 | `.bsz` | [ArchiveProcessor](ArchiveProcessor) |
 | `.bz2` | [Bzip2Processor](Bzip2Processor) |
@@ -54,8 +56,10 @@ See [Format detection](Format-detection) for how chisel selects between MIME-typ
 | `.dot` | [CfbfProcessor](CfbfProcessor) |
 | `.dotm` | [OOXMLProcessor](OOXMLProcessor) |
 | `.dotx` | [OOXMLProcessor](OOXMLProcessor) |
+| `.drv` | [PeProcessor](PeProcessor) |
 | `.dsf` | [TagProcessor](TagProcessor) |
 | `.dwfx` | [OOXMLProcessor](OOXMLProcessor) |
+| `.ear` | [ArchiveProcessor](ArchiveProcessor) |
 | `.eml` | [MimeProcessor](MimeProcessor) |
 | `.emlx` | [MimeProcessor](MimeProcessor) |
 | `.emz` | [GzProcessor](GzProcessor) |
@@ -76,6 +80,7 @@ See [Format detection](Format-detection) for how chisel selects between MIME-typ
 | `.htm` | [DataUriProcessor](DataUriProcessor) |
 | `.html` | [DataUriProcessor](DataUriProcessor) |
 | `.icb` | [TgaProcessor](TgaProcessor) |
+| `.icl` | [PeProcessor](PeProcessor) |
 | `.icns` | [IcnsProcessor](IcnsProcessor) |
 | `.ico` | [IcoProcessor](IcoProcessor) |
 | `.ipa` | [ArchiveProcessor](ArchiveProcessor) |
@@ -178,6 +183,7 @@ See [Format detection](Format-detection) for how chisel selects between MIME-typ
 | `.qt` | [Mp4Processor](Mp4Processor) |
 | `.rdb` | [RdbProcessor](RdbProcessor) |
 | `.rfa` | [CfbfProcessor](CfbfProcessor) |
+| `.rll` | [PeProcessor](PeProcessor) |
 | `.rmskin` | [ArchiveProcessor](ArchiveProcessor) |
 | `.rss` | [XmlProcessor](XmlProcessor) |
 | `.rte` | [CfbfProcessor](CfbfProcessor) |
@@ -197,6 +203,7 @@ See [Format detection](Format-detection) for how chisel selects between MIME-typ
 | `.svg` | [XmlProcessor](XmlProcessor) |
 | `.svgz` | [GzProcessor](GzProcessor) |
 | `.swf` | [SwfProcessor](SwfProcessor) |
+| `.sys` | [PeProcessor](PeProcessor) |
 | `.tar` | [ArchiveProcessor](ArchiveProcessor) |
 | `.targa` | [TgaProcessor](TgaProcessor) |
 | `.tga` | [TgaProcessor](TgaProcessor) |
@@ -207,6 +214,8 @@ See [Format detection](Format-detection) for how chisel selects between MIME-typ
 | `.tif` | [TiffProcessor](TiffProcessor) |
 | `.tiff` | [TiffProcessor](TiffProcessor) |
 | `.tta` | [TagProcessor](TagProcessor) |
+| `.tzst` | [ZstdProcessor](ZstdProcessor) |
+| `.vbx` | [PeProcessor](PeProcessor) |
 | `.vcard` | [VcfProcessor](VcfProcessor) |
 | `.vcf` | [VcfProcessor](VcfProcessor) |
 | `.vda` | [TgaProcessor](TgaProcessor) |
@@ -221,6 +230,7 @@ See [Format detection](Format-detection) for how chisel selects between MIME-typ
 | `.vst` | [TgaProcessor](TgaProcessor), [CfbfProcessor](CfbfProcessor) |
 | `.vstm` | [OOXMLProcessor](OOXMLProcessor) |
 | `.vstx` | [OOXMLProcessor](OOXMLProcessor) |
+| `.war` | [ArchiveProcessor](ArchiveProcessor) |
 | `.wav` | [TagProcessor](TagProcessor) |
 | `.wba` | [ArchiveProcessor](ArchiveProcessor) |
 | `.webm` | [MkvProcessor](MkvProcessor) |
@@ -234,6 +244,7 @@ See [Format detection](Format-detection) for how chisel selects between MIME-typ
 | `.wsz` | [ArchiveProcessor](ArchiveProcessor) |
 | `.wua` | [ZarchiveProcessor](ZarchiveProcessor) |
 | `.wv` | [WavPackProcessor](WavPackProcessor) |
+| `.wvc` | [WavPackProcessor](WavPackProcessor) |
 | `.wvp` | [WavPackProcessor](WavPackProcessor) |
 | `.xap` | [ArchiveProcessor](ArchiveProcessor) |
 | `.xhtml` | [XmlProcessor](XmlProcessor) |
