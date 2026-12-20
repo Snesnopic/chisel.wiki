@@ -1,32 +1,35 @@
 # Verification
 
-chisel provides two layers of output verification: opt-in raw content comparison via `--verify-checksums` (`raw_equal()`), and automatic read-back checks performed unconditionally by the executor on rebuilt containers and by several processors internally.
+chisel provides two layers of output verification: raw content comparison (`raw_equal()`), on by default since [`c014857`](https://github.com/Snesnopic/chisel/commit/c014857) and turned off with `--no-verify-checksums`, and automatic read-back checks performed unconditionally by the executor on rebuilt containers and by several processors internally.
 
-## `--verify-checksums` and `raw_equal()`
+## `raw_equal()` and `--no-verify-checksums`
 
 Every `IProcessor` defines `raw_equal(a, b)` in [`libchisel/include/processor.hpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/include/processor.hpp): it compares two files at the decoded or structural level. It is pure virtual, so every processor that recompresses has to say how its content is compared. Pure containers derive from `ContainerProcessor`, which fixes `can_recompress()` to `false` and whose `raw_equal()` returns `false`; the executor never calls it. Until [`e6f415d`](https://github.com/Snesnopic/chisel/commit/e6f415d) (2026-12-13) `IProcessor` also had `get_raw_checksum()`, and its default `raw_equal()` compared two of those strings: since almost every processor returned `""`, a recompressing processor that forgot to override `raw_equal()` would have passed every check.
 
-When `ProcessingOptions::verify_checksums` is true (`--verify-checksums` in `chsl`, `Chisel::verifyChecksums(true)` in `libchisel`):
+When `ProcessingOptions::verify_checksums` is true (the default; `--no-verify-checksums` in `chsl` and `Chisel::verifyChecksums(false)` in `libchisel` turn it off):
 
 - `ProcessorExecutor` calls `candidates[0]->raw_equal(file, last_tmp)` **only** inside Phase 2's recompression dispatch, and only when the output is strictly smaller than the original (`libchisel/src/utils/processor_executor.cpp`).
-- If `raw_equal()` returns `false`, the temporary output is deleted and `FileProcessErrorEvent("INTEGRITY CHECK FAILED: Data corruption detected")` is published; the original file is kept.
+- If `raw_equal()` returns `false`, the temporary output is deleted and `FileProcessErrorEvent("Integrity check failed: the result doesn't match the original, which is kept")` is published; the original file is kept.
 - For pure containers (`can_recompress() == false`), `ProcessorExecutor` never calls `raw_equal()`.
+
+The check costs about 1.5% more CPU time over 12 kinds of files (4 threads, default settings): 11% on MP3, 8% on FLAC, 3% on GIF, and next to nothing on the others. Disc images weren't measured. `chsl` still exits with `0` when a check fails.
 
 ## Automatic read-back checks (always enabled)
 
-Independently of `--verify-checksums`, chisel performs unconditional read-back checks before letting modified files replace originals:
+Even with `--no-verify-checksums`, chisel performs unconditional read-back checks before letting modified files replace originals:
 
 - **Executor container read-back (`compare_reextraction`)**: in Phase 3 (`finalize_container()` in [`libchisel/src/utils/processor_executor.cpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/src/utils/processor_executor.cpp)), for every container whose processor returns `checks_own_rebuild() == false`, the executor hashes every extracted child file going into `finalize_extraction()` (`Fingerprint`: size, zlib CRC32, and 64-bit FNV-1a), then re-runs `prepare_extraction()` on the rebuilt container and verifies that the sorted multiset of fingerprints coming back matches identically. On mismatch, it logs an `[ERROR]`, discards the rebuilt container, and emits `ContainerFinalizeErrorEvent`.
 - **Processors with `checks_own_rebuild() == true`**:
   - `ArchiveProcessor`, `OOXMLProcessor`, `OdfProcessor`: ZIP rebuilds run `compare_zip_manifest()` (`zip_rewriter.cpp`), which re-parses headers, alignment, comments, and CRCs, inflates and byte-compares every entry, and independently reads all entries through `libarchive`. Non-ZIP rebuilds run `compare_archive_manifest()` (`archive_manifest.cpp`) through `libarchive`.
   - `PdfProcessor`: every PNG-recompressed image stream is round-trip inflated and unfiltered against its raw samples, and the full written PDF is reopened in `QPDF` by `compare_rebuild()` to verify the object graph and every stream's decoded content.
 - **Internal read-back inside direct recompressors**:
+  - `FlacoutProcessor`: `flacoutcpp` decodes its own output and compares the audio with the input's before finishing.
   - `TiffProcessor`: `rewrite_tiff()` runs `tiff_internal::compare(input, output, /*with_tags=*/true)` verifying every IFD's decoded/stored image data and every preserved tag byte-for-byte.
   - `MkvProcessor`: calls `raw_equal()` (`compare_mkv_tracks()`, which also validates `SeekHead` and `Cues` indices) after both `mkclean_optimize_ex()` in `recompress()` and cover reinsertion in `finalize_extraction()`.
   - `ChdProcessor`: decodes back every candidate hunk (`lzma`, `deflate`, `flac`) before accepting it and re-parses the written v5 map at the end of `recompress()`, asserting identical types, lengths, offsets, and CRCs.
   - `CsoProcessor`: decodes back every zero-padded candidate block slot and re-parses the written header and index table at the end of `recompress()`.
   - `ZarchiveProcessor`: decodes back every zstd candidate block and re-parses the written archive's offset records at the end of `recompress()`.
-  - `CfbfProcessor`: on Windows, re-opens source and output with `StgOpenStorage` and checks root and child `clsid`, `ctime`, `mtime`, and stream sizes (`verifyIdentical`).
+  - `CfbfProcessor`: reads its output back with `cfbf::same_content()`; on Windows the storage API must read source and output the same way too (`sameThroughStorageApi`).
 
 ## Per-processor verification table
 
@@ -63,7 +66,7 @@ All 57 registered processors (in `ProcessorRegistry` order):
 | [PsdProcessor](PsdProcessor) | Yes | Fast-paths byte equality; else parses both PSD/PSB files and compares deterministically repacked canonical forms. | Executor `compare_reextraction` on smart-object/thumbnail rebuild |
 | [Woff2Processor](Woff2Processor) | Yes | Decodes both files to raw TTF/sfnt via `woff2` and compares resulting bytes. | None |
 | [BrotliProcessor](BrotliProcessor) | No (`can_recompress() == false`) | None (`ContainerProcessor`). | Executor `compare_reextraction` |
-| [CfbfProcessor](CfbfProcessor) | Yes (Windows only; `can_recompress()` is false elsewhere) | On Windows: opens via COM `StgOpenStorage` and recursively compares root/sub-storage CLSIDs and stream sizes/bytes (ignoring timestamps). Non-Windows: returns `true`. | Metadata/size `verifyIdentical()` in `optimizeCFBF()` |
+| [CfbfProcessor](CfbfProcessor) | Yes | `cfbf::same_content()`: the same storages and streams under the same names, with the same bytes, CLSIDs, state bits and times; on Windows also `sameThroughStorageApi()`. | The same comparison at the end of `recompress()` |
 | [LzmaProcessor](LzmaProcessor) | No (`can_recompress() == false`) | None (`ContainerProcessor`). | Executor `compare_reextraction` |
 | [ZstdProcessor](ZstdProcessor) | No (`can_recompress() == false`) | None (`ContainerProcessor`). | Executor `compare_reextraction` |
 | [Bzip2Processor](Bzip2Processor) | No (`can_recompress() == false`) | None (`ContainerProcessor`). | Executor `compare_reextraction` |
@@ -87,7 +90,7 @@ All 57 registered processors (in `ProcessorRegistry` order):
 | [StlProcessor](StlProcessor) | Yes | Parses ASCII or binary STL triangles and compares count, exact float32 vertices, normals within `1e-5f`, and attribute bytes. | None |
 | [CabProcessor](CabProcessor) | Yes | Decompresses MSZIP blocks via `libdeflate` (other folder types verbatim) and compares concatenated payloads. | None |
 | [FlacoutProcessor](FlacoutProcessor) | Yes | `raw_equal()` strips foreign ID3v2 tags, decodes both to `int32_t` PCM via `libFLAC`, and compares sample rate, channels, bit depth, and PCM. | Executor `compare_reextraction` on cover rebuild |
-| [OptigifProcessor](OptigifProcessor) | Yes | Streams rendered RGBA frames via `stb_image`, merges consecutive identical frames by summing delays (`gif_animations_equal`), and compares dimensions, frame sequence, and summed delays. | None |
+| [OptigifProcessor](OptigifProcessor) | Yes | Streams rendered RGBA frames via `stb_image`, merges consecutive identical frames by summing their durations (`gif_animations_equal`), and compares dimensions, frame sequence, and the summed durations, both as written and as browsers show them. | None |
 | [ChdProcessor](ChdProcessor) | Yes | Compares header (except `mapoffset`), metadata, `self`/`parent` references, and decodes every hunk in parallel (regenerating CD sync/ECC) checking decoded bytes and CRC16; byte-equal fallback for non-rewritable files. | Per-hunk round-trip decode + full written map read-back |
 | [CsoProcessor](CsoProcessor) | Yes | Compares 24-byte header, pre-block gap, trailing bytes, and every block (fast-pathing unchanged slots, else decoding via libdeflate/LZ4); byte-equal fallback for non-rewritable files. | Per-block padded slot round-trip decode + written index read-back |
 | [ZarchiveProcessor](ZarchiveProcessor) | Yes | Compares block count, names/file-tree/metadata bytes, every 64 KiB block (zstd or raw), and verifies the output's footer SHA-256; byte-equal fallback for non-rewritable files. | Input SHA-256 check + per-block zstd round-trip decode + offset-record read-back |

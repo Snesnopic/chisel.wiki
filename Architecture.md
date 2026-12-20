@@ -34,7 +34,7 @@ Two separate public repositories under `https://github.com/Snesnopic` also consu
 2. The frontend creates or reuses a `ProcessorRegistry`, subscribes handlers to an `EventBus`, registers `ILogSink` instances with `Logger`, and constructs a `ProcessorExecutor`.
 3. `ProcessorExecutor::process()` queues Phase 1 analysis tasks onto `ThreadPool`. Each task inspects one file through `MimeDetector` and `ProcessorRegistry`, extracts container children via `prepare_extraction()`, and populates the work list and container tree.
 4. Once analysis drains (`pool_.wait_idle()`), `process_work_list()` queues ready containers and Phase 2 recompression tasks onto the same `ThreadPool`.
-5. Each Phase 2 task runs matching processors' `recompress()`, checks the strictly-smaller rule (and `raw_equal()` when `--verify-checksums` is set), and writes or holds the result. As a container's children and own recompression finish, Phase 3 `finalize_container()` tasks are pushed to the front of the pool, overlapping with Phase 2.
+5. Each Phase 2 task runs matching processors' `recompress()`, checks the strictly-smaller rule (and `raw_equal()` unless `--no-verify-checksums` is given), and writes or holds the result. As a container's children and own recompression finish, Phase 3 `finalize_container()` tasks are pushed to the front of the pool, overlapping with Phase 2.
 6. After the pool drains, `ProcessorExecutor` emits skip events for any work dropped by a stop request and, if an output directory was configured with `copy_unchanged`, copies unimproved inputs.
 
 ## Static linking requirement
@@ -44,6 +44,7 @@ Static linking is enforced across the build:
 - The root [`CMakeLists.txt`](https://github.com/Snesnopic/chisel/blob/development/CMakeLists.txt) forces `BUILD_SHARED_LIBS` to `OFF` globally and configures MSVC with the static runtime (`/MT` in Release, `/MTd` in Debug via `CMAKE_MSVC_RUNTIME_LIBRARY`).
 - Every vendored library in `third_party/` is configured to build static targets only, and `CMAKE_DISABLE_FIND_PACKAGE_BrotliDec` / `CMAKE_DISABLE_FIND_PACKAGE_BrotliEnc` are set to prevent linking system packages.
 - CI runs a dedicated `verify-static-linking` job (`ldd`, `otool`, `dumpbin`) that fails the build if `chsl` (or `Chisel.exe` on Windows) dynamically links any vendored codec library. Only system libraries may be dynamically linked so released binaries are self-contained.
+- On Linux the system libraries include glibc and libstdc++, so a binary needs a glibc at least as recent as the one the build machine's symbols come from. CI builds on Ubuntu 24.04 and the same job fails when `chsl` needs a glibc newer than 2.38 (commit [`a175b42`](https://github.com/Snesnopic/chisel/commit/a175b42)). The x64 and x86 binaries up to 2.2.0 were built on Ubuntu 26.04 and need 2.43.
 
 ## CMake options and build behavior
 

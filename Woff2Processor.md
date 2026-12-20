@@ -30,7 +30,7 @@
 
 ## Verification
 
-- `raw_equal(a, b)` (called in Phase 2 when `--verify-checksums` is set): decodes both `.woff2` files to raw TTF/sfnt via `decode_to_ttf()` (`woff2::ConvertWOFF2ToTTF()`) and compares the resulting byte vectors (`ttf_a == ttf_b`). Extended metadata is not compared by `raw_equal()`.
+- `raw_equal(a, b)` (called in Phase 2 unless `--no-verify-checksums` is given): decodes both `.woff2` files to raw TTF/sfnt via `decode_to_ttf()` (`woff2::ConvertWOFF2ToTTF()`) and compares the resulting byte vectors (`ttf_a == ttf_b`). Extended metadata is not compared by `raw_equal()`.
 - No separate post-write read-back is performed inside `recompress()`.
 
 ## Damaged and unusual input

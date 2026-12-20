@@ -31,6 +31,8 @@ Running `chsl` with no arguments (`argc <= 1`) prints the help message to standa
 
 Junk files (`.DS_Store`, `desktop.ini`, `._*`) are skipped during scanning in [`chisel_cli/src/utils/file_scanner.cpp`](https://github.com/Snesnopic/chisel/blob/development/chisel_cli/src/utils/file_scanner.cpp). Invalid regular expressions log a `Warning` and are ignored.
 
+While walking folders with `-r`, version control folders (`.git`, `.svn`, `.hg`, `.bzr`) and package caches (`.yarn`, `.pnpm-store`, `_cacache`, `__pycache__`, and `.cache` or `.pnpm` directly inside `node_modules`) are skipped: their files are checked against hashes or shared through hard links (`chisel::is_skipped_folder()`, commit [`a9014d0`](https://github.com/Snesnopic/chisel/commit/a9014d0)). A folder given as an input is always walked.
+
 ### Output and safety
 
 | Option | Default | Effect |
@@ -38,7 +40,8 @@ Junk files (`.DS_Store`, `desktop.ini`, `._*`) are skipped during scanning in [`
 | `-o`, `--output <path>` | empty (in-place) | Writes results to `path` instead of replacing inputs. For `-` (stdin) or a single input file (unless `path` is an existing directory), `path` is the output file; otherwise it is a directory mirroring the inputs' folder structure relative to their common parent (`ProcessorExecutor::output_dir_`). Cannot be combined with `--dry-run`. |
 | `--only-improved` | off (`copy_unchanged = true`) | Sets `ProcessingOptions::copy_unchanged = false`. With `-o`, writes only files that got smaller instead of copying unchanged inputs. |
 | `--dry-run` | off | Runs the full pipeline without replacing top-level inputs or writing outputs. Cannot be combined with `-o`. |
-| `--verify-checksums` | off | Sets `ProcessingOptions::verify_checksums = true`. Calls `raw_equal()` before accepting a smaller Phase 2 output. |
+| `--no-verify-checksums` | off (`verify_checksums = true`) | Sets `ProcessingOptions::verify_checksums = false`, so a smaller Phase 2 output is accepted without calling `raw_equal()`. The check is on by default since [`c014857`](https://github.com/Snesnopic/chisel/commit/c014857); `--verify-checksums`, which used to turn it on, is still accepted but hidden from the help, and wins when both are given. |
+| `--keep-mtime` | off | Sets `ProcessingOptions::keep_modification_time = true`. Every replaced input, and every file written to the output, gets its original's modification time (see [Writing results](Writing-results#preserving-file-metadata)). |
 | `--break-signatures` | off | Sets `ProcessingOptions::break_signatures = true`. Optimizes digitally signed files as well, invalidating their signatures instead of skipping them. |
 
 ### Compression and metadata
@@ -48,7 +51,7 @@ Junk files (`.DS_Store`, `desktop.ini`, `._*`) are skipped during scanning in [`
 | `--no-meta` | off (`preserve_metadata = true`) | Sets `ProcessingOptions::preserve_metadata = false`. Drops non-visual metadata (tags, comments, non-visual EXIF, XMP, text chunks) while keeping appearance-critical data (color profiles, non-square `pHYs`, EXIF orientation/Adobe RGB/Apple HDR, PDF/A conformance XMP). |
 | `--no-progressive` | off (`jpeg_progressive = true`) | Sets `ProcessingOptions::jpeg_progressive = false`. Keeps each JPEG baseline or progressive as it was instead of choosing whichever is smaller. |
 | `--flac-exhaustive` | off (`flac_exhaustive = false`) | Sets `ProcessingOptions::flac_exhaustive = true`. Encodes FLAC with exhaustive block-size and predictor search in `flacoutcpp`. |
-| `--iterations <n>` | `15` | Sets `ProcessingOptions::iterations` for Zopfli-based encoders. Above `15`, `ZopfliPngProcessor` also searches all 8 filter strategies explicitly. |
+| `--iterations <n>` | `15` | Sets `ProcessingOptions::iterations` for Zopfli-based encoders. Above `15`, `ZopfliPngProcessor` also runs all 9 filter strategies at full effort. |
 | `--iterations-large <n>` | `5` | Sets `ProcessingOptions::iterations_large` for Zopfli on large images and streams. |
 | `--threads <n>` | `max(1, cores / 2)` | Positive integer worker thread count passed to `ProcessorExecutor` / `ThreadPool`. |
 
@@ -65,6 +68,10 @@ Junk files (`.DS_Store`, `desktop.ini`, `._*`) are skipped during scanning in [`
 ### Values that look like options
 
 CLI11 takes the argument after an option as its value even when it is a flag, so before 2.2.0 `chsl --report --dry-run x` wrote the report to a file named `--dry-run` and processed `x` for real. Since then `-o`, `--report`, `--trace` and `--log-file` refuse a value that starts with `-` (write `./-name` for a file with such a name; `-` alone still passes), and `--include`/`--exclude` refuse a pattern that does (write `[-]` for a leading dash). `--threads` accepts only a whole number from 1 up and says so when given anything else ([`chisel_cli/src/cli/cli_parser.cpp`](https://github.com/Snesnopic/chisel/blob/development/chisel_cli/src/cli/cli_parser.cpp)).
+
+## Colors
+
+Console colors follow [no-color.org](https://no-color.org): they are off when `NO_COLOR` is set to anything, when `TERM` is `dumb`, and when standard error isn't a terminal ([`chisel_cli/src/utils/color.hpp`](https://github.com/Snesnopic/chisel/blob/development/chisel_cli/src/utils/color.hpp), commit [`a758e72`](https://github.com/Snesnopic/chisel/commit/a758e72)).
 
 ## Standard input (`-`)
 

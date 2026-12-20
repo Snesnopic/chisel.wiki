@@ -48,6 +48,7 @@
 - **Single-threaded Kanzi (`jobs = 1`)**: `KanziProcessor` runs both `BlockDecompressor` and `BlockCompressor` with `jobs = 1` because `ProcessorExecutor` already parallelizes across files on its `ThreadPool`.
 - **Level 9 with `autoBlock` and 64-bit checksums**: forces Kanzi's highest built-in preset (`level = 9`) with automatic block sizing and 64-bit block checksums for stream integrity.
 - **Vendored fork**: built against chisel's public `kanzi-cpp` submodule fork.
+- **Built with RTTI** (commit [`deda459`](https://github.com/Snesnopic/chisel/commit/deda459)): Kanzi's own CMake file turns RTTI off, and clang then gives it private copies of the type information of standard exceptions. Linked statically, they replaced libc++'s, so on macOS `catch (const std::exception&)` missed some exceptions anywhere in `chsl`, and damaged PDFs ended in `Unknown exception`. chisel's build turns RTTI back on for it.
 
 ## Measured results
 

@@ -36,7 +36,7 @@
 
 ## Verification
 
-- `raw_equal(a, b)` (used by `--verify-checksums`): parses both files into triangle arrays (`parse_ascii_stl()` if `is_ascii_stl()`, else `read_binary_triangles()`) and calls `triangles_equal()`, checking:
+- `raw_equal(a, b)` (used by the integrity check): parses both files into triangle arrays (`parse_ascii_stl()` if `is_ascii_stl()`, else `read_binary_triangles()`) and calls `triangles_equal()`, checking:
   - identical triangle count,
   - exact 12-byte `memcmp` equality on `v1`, `v2`, and `v3` for every triangle,
   - each normal component within `1e-5f` (`std::fabs(a - b) <= 1e-5f`),

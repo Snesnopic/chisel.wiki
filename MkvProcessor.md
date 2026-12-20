@@ -58,7 +58,7 @@ As a mixed processor, `MkvProcessor` runs across all three phases of the [Proces
   - Matches tracks between source and result by `TrackUID` (falling back to `TrackNumber`; allows zero-frame tracks to be dropped, rejects newly appearing non-empty tracks) and compares `TrackUID`, `CodecID`, `CodecPrivate`, frame count, total frame bytes, frame digest (CRC32 + Adler32 via `libdeflate` over each frame's size, restored header-removal bytes, and payload), and side-data digest.
   - On the result file (`verify_index = true`), additionally verifies that the segment ends within EOF and that every `SeekHead` and `Cues` entry (`CueTrack`, `CueClusterPosition`, optional `CueRelativePosition`) points to a declared track and a valid element ID / `SimpleBlock` / `BlockGroup`.
   - If the source itself could not be read (`!source_read`), `MkvProcessor::raw_equal()` logs a `Warning`; if the source was read and the result differs, it logs an `Error`.
-- **Unconditional read-back**: `MkvProcessor` invokes `raw_equal()` unconditionally at the end of both `recompress()` and `finalize_extraction()`, even without `--verify-checksums`. In addition, `ProcessorExecutor` runs `compare_reextraction()` on Phase 3's output (see [Verification](Verification)).
+- **Unconditional read-back**: `MkvProcessor` invokes `raw_equal()` unconditionally at the end of both `recompress()` and `finalize_extraction()`, even with `--no-verify-checksums`. In addition, `ProcessorExecutor` runs `compare_reextraction()` on Phase 3's output (see [Verification](Verification)).
 
 ## Damaged and unusual input
 

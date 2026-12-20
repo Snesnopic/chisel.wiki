@@ -23,9 +23,9 @@ For normal regular files replaced in place, chisel copies the original's filesys
 | Extended attributes (Finder tags, comments, quarantine, POSIX ACLs on Linux) | Copied byte-for-byte via `listxattr` / `getxattr` / `setxattr` | Copied byte-for-byte via `listxattr` / `getxattr` / `setxattr` | Alternate data streams (including download Zone.Identifier) kept by `ReplaceFileW` |
 | Access control lists (ACLs) | Read before replacement via `acl_get_file(..., ACL_TYPE_EXTENDED)` (`keep_access_control_list`) and applied after replacement via `acl_set_file`. Never copied onto the temporary file, because a deny-delete entry would prevent chisel from removing the temp file on failure. | Stored in extended attributes and copied with them | Kept by `ReplaceFileW` (with `REPLACEFILE_IGNORE_MERGE_ERRORS \| REPLACEFILE_IGNORE_ACL_ERRORS`) |
 | Creation date (birth time) | Copied via `setattrlist` with `ATTR_CMN_CRTIME` from `st.st_birthtimespec` | Not set (Linux provides no API to set birth time) | Preserved by `ReplaceFileW` |
-| Modification time (`mtime`) | **Deliberately not kept** | **Deliberately not kept** | **Deliberately not kept** |
+| Modification time (`mtime`) | Not kept, unless `--keep-mtime` | Not kept, unless `--keep-mtime` | Not kept, unless `--keep-mtime` |
 
-Modification time is deliberately left as the time the replacement was written, because the file's bytes have changed.
+By default the modification time is the time the replacement was written, because the file's bytes have changed. With `ProcessingOptions::keep_modification_time` (`--keep-mtime`, `Chisel::keepModificationTime(true)`, commit [`a1e7684`](https://github.com/Snesnopic/chisel/commit/a1e7684)) every result gets its original's, read before anything replaces the original. It applies to renamed, overwritten and `ReplaceFileW` results alike, and with `-o` to unchanged copies too.
 
 ## Replacement mechanics, retries, and sandboxes
 

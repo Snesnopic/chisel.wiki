@@ -20,7 +20,7 @@
    - On `JXL_DEC_COLOR_ENCODING`: captures the encoded color profile (`JxlDecoderGetColorAsEncodedProfile` for `JXL_COLOR_PROFILE_TARGET_DATA`), falling back to the raw ICC profile (`JxlDecoderGetColorAsICCProfile`).
    - On `JXL_DEC_FRAME`: reads `JxlFrameHeader`, allocates `stride * info.ysize` bytes, and decodes the frame into it.
    - On `JXL_DEC_BOX`: flags `rebuilds_jpeg = true` if the box type is `"jbrd"`. When `options.preserve_metadata` is `true` and the decompressed box type is `"Exif"`, `"xml "`, or `"jumb"`, allocates a buffer from `JxlDecoderGetBoxSizeContents()` (growing by `old_size * 2 + 256` on `JXL_DEC_BOX_NEED_MORE_OUTPUT` for `brob`-compressed boxes) and stores the box payload.
-4. **Skip check**: if `!info.uses_original_profile` (lossy XYB-encoded source) or `rebuilds_jpeg` (`jbrd` box present), logs at `Info` and copies the input file unchanged.
+4. **Skip check**: if `!info.uses_original_profile` (lossy XYB-encoded source), `rebuilds_jpeg` (`jbrd` box present), or the image has extra channels besides alpha, logs at `Info` and copies the input file unchanged.
 5. **Encode**:
    - Creates a `JxlEncoder`, registers `run_on_pool()` when on a multi-thread pool, sets `JxlBasicInfo`, and restores the saved `JxlColorEncoding` or ICC profile.
    - If `options.preserve_metadata && !metadata_boxes.empty()`, calls `JxlEncoderUseBoxes()`, `JxlEncoderStoreJPEGMetadata(enc, JXL_TRUE)`, and adds each captured box with `JxlEncoderAddBox(..., JXL_FALSE)` (uncompressed).
@@ -47,6 +47,7 @@
 - **Digitally signed (`is_signed()`)**: calls `c2pa::jxl_has_manifest()`, which verifies the leading `"JXL "` signature box and scans top-level boxes for either a `"jumb"` box containing a `"jumd"` description box with the C2PA manifest store UUID (`"c2pa\x00\x11\x00\x10\x80\x00\x00\xAA\x00\x38\x9B\x71"`) or a `"brob"` box whose 4-byte inner type is `"jumb"`. Skipped in Phase 1 with `SkipReason::Signed` unless `--break-signatures` is given.
 - **Lossy JXL (`!info.uses_original_profile`)**: logged at `Info` (`"Input is a lossy JXL, skipping recompression"`) and copied unchanged.
 - **JPEG-reconstructible JXL (`jbrd` box present)**: logged at `Info` (`"Input can rebuild its original JPEG, skipping recompression"`) and copied unchanged.
+- **Extra channels besides alpha** (spot colors, the black of CMYK): logged at `Info` (`"Extra channels besides alpha (spot colors, CMYK black...), left as is"`) and copied unchanged (commit [`87d4edf`](https://github.com/Snesnopic/chisel/commit/87d4edf)). Before, they failed to encode with an `[ERROR]`.
 - **Cancellation during decode or encode**: `run_on_pool()` catches exceptions so none unwind across `libjxl` C frames and returns `JXL_PARALLEL_RET_RUNNER_ERROR`; after destroying the decoder/encoder, `recompress()` checks `pool->stop_requested()` and throws `Interrupted`.
 - **File the decoder rejects** (since 2.2.0, commit [`ba02fa5`](https://github.com/Snesnopic/chisel/commit/ba02fa5)): when `JxlDecoderProcessInput()` returns `JXL_DEC_ERROR`, or a metadata box claims more bytes than the file holds, `recompress()` logs a `Warning` (`"Damaged JPEG XL (the decoder rejects it), left as is: <path>"`) and copies the input unchanged. Before, it threw `std::runtime_error("JxlProcessor: decode failed")`, an `[ERROR]`: all 593 fuzzed JXL files did, and djxl 0.13 rejects every one of them too. A file whose pixels need more memory than libjxl can allocate takes the same path, since the decoder reports that as an error as well.
 - **Encode or I/O failure, or a decoder call of chisel's own failing**: throws `std::runtime_error`.
@@ -64,7 +65,7 @@ No measurements are documented for this processor.
 
 ## Limitations
 
-- Lossy JXL files and JPEG-reconstructible JXL files (`jbrd`) are left unchanged.
+- Lossy JXL files, JPEG-reconstructible JXL files (`jbrd`) and images with extra channels besides alpha are left unchanged.
 - Metadata boxes (`Exif`, `xml `, `jumb`) are re-added uncompressed (`compress_box = JXL_FALSE`), even if they were originally Brotli-compressed in `brob` boxes.
 - Although `frame.header` is decoded for each frame, `recompress()` does not call `JxlEncoderSetFrameHeader()`, so per-frame animation timing/header properties are not forwarded when re-encoding multi-frame lossless JXL files.
 - `raw_equal()` decodes to 8-bit `RGBA8` in a single buffer, so verification compares 8-bit output rather than full 16-bit/float precision, and for multi-frame files compares only the last decoded frame written into the buffer.

@@ -38,7 +38,7 @@
 
 ## Verification
 
-- `raw_equal(a, b)` (called in Phase 2 when `--verify-checksums` is set): decompresses all concatenated gzip members of both files using `decompress_all()` (verifying each member's `CRC32` and `ISIZE` via `libdeflate`) and compares the concatenated uncompressed byte buffers. Note that trailing non-gzip bytes after the last member are not compared by `raw_equal()`.
+- `raw_equal(a, b)` (called in Phase 2 unless `--no-verify-checksums` is given): decompresses all concatenated gzip members of both files using `decompress_all()` (verifying each member's `CRC32` and `ISIZE` via `libdeflate`) and compares the concatenated uncompressed byte buffers. Note that trailing non-gzip bytes after the last member are not compared by `raw_equal()`.
 - **Input verification during `recompress()`**: every member's decompressed payload is checked against its stored `CRC32` and `ISIZE` before recompression.
 
 ## Damaged and unusual input

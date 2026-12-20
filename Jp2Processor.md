@@ -24,6 +24,7 @@
    - Decodes via `opj_read_header()` and `opj_decode()`. Any decode failure logs a `Warning` (`"Damaged JPEG 2000 data (...), left as is"`) and copies the input unchanged.
 4. **Lossless re-encode (`OpenJPEG`)**:
    - Creates a raw codestream encoder (`OPJ_CODEC_J2K`) with default `opj_cparameters_t` configured for lossless encoding: `tcp_numlayers = 1`, `tcp_rates[0] = 0`, `cp_disto_alloc = 1`, and `irreversible = 0` (reversible 5/3 wavelet transform).
+   - Uses at most as many resolution levels as the shorter side allows: OpenJPEG wants a tile of at least 2^(levels - 1) samples a side and failed on images under 32 samples (commit [`9682a14`](https://github.com/Snesnopic/chisel/commit/9682a14)).
    - Runs `opj_start_compress()`, `opj_encode()`, and `opj_end_compress()` to `output_path`, then reads the resulting codestream back into memory.
 5. **Comment replacement (`with_comments()`)**: strips the `COM` (`0xFF64`) marker segment OpenJPEG inserts into the codestream main header and — when `options.preserve_metadata` is `true` — appends the input codestream's original `COM` marker segments verbatim.
 6. **Reassembly**:

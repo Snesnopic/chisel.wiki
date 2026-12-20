@@ -66,7 +66,7 @@ As a mixed processor, `ApeProcessor` runs across all three phases of the [Proces
 ## Design choices
 
 - **First-party `MACLib` fork (`Snesnopic/MACLib`)**: maintained as a fork to fix portability and build issues across chisel's target platforms (commits [`fcad9c9`](https://github.com/Snesnopic/chisel/commit/fcad9c9), [`5e4b54a`](https://github.com/Snesnopic/chisel/commit/5e4b54a)).
-- **`ApeExtensionGuard` in `decode_ape_pcm()`**: `MACLib` requires a `.ape`, `.mac`, or `.apl` filename extension to instantiate a decoder; using a temporary hard link avoids copying large APE files during `--verify-checksums` verification on the executor's `.tmp` files.
+- **`ApeExtensionGuard` in `decode_ape_pcm()`**: `MACLib` requires a `.ape`, `.mac`, or `.apl` filename extension to instantiate a decoder; using a temporary hard link avoids copying large APE files during the integrity check on the executor's `.tmp` files.
 - **24-bit packed sample unpacking in `raw_equal()`**: `MACLib` returns 24-bit audio as packed 3-byte samples rather than 4-byte-aligned `int32_t` values; unpacking 3 bytes at a time with sign extension fixed `raw_equal()` failures on 24-bit APE files (commit [`22ce7a8`](https://github.com/Snesnopic/chisel/commit/22ce7a8)).
 - **Leading foreign ID3v2 preservation**: `MACLib` skips leading ID3v2 tags on decode without writing them back; `AudioMetadataUtil::foreignId3v2Tags()` preserves them (plus trailing zero padding) across both Phase 2 and Phase 3 (commits [`020d35d`](https://github.com/Snesnopic/chisel/commit/020d35d), [`f1f1770`](https://github.com/Snesnopic/chisel/commit/f1f1770)).
 

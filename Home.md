@@ -27,10 +27,10 @@ Every processor page follows the same section layout:
 2. **How it works**: exact steps from input to output, libraries used, encoder settings, candidates tried, and container extraction or rebuild rules.
 3. **What is preserved**: what remains identical and what may change (encoding, layout, padding, headers).
 4. **Metadata and `--no-meta`**: behavior with `ProcessingOptions::preserve_metadata` enabled (default) and disabled (`--no-meta`).
-5. **Verification**: what `raw_equal` compares under `--verify-checksums`, plus any internal read-back checks.
+5. **Verification**: what `raw_equal` compares (on by default), plus any internal read-back checks.
 6. **Damaged and unusual input**: conditions that leave a file untouched with a warning, an info log, a skip, or an error.
 7. **Design choices**, **Measured results**, **Limitations**, and **Source**: rationale, documented benchmarks, unsupported cases, and links to the code.
 
 ## Branch covered
 
-This wiki describes the `development` branch of [Snesnopic/chisel](https://github.com/Snesnopic/chisel) at commit [`e192da6`](https://github.com/Snesnopic/chisel/commit/e192da6).
+This wiki describes the `development` branch of [Snesnopic/chisel](https://github.com/Snesnopic/chisel) at commit [`a175b42`](https://github.com/Snesnopic/chisel/commit/a175b42).

@@ -45,7 +45,7 @@ Layout parsing and rebuilding follow ZArchive's `zarchivewriter.cpp`.
 
 ## Verification
 
-- `raw_equal(a, b)` (called in Phase 2 when `--verify-checksums` is set):
+- `raw_equal(a, b)` (called in Phase 2 unless `--no-verify-checksums` is given):
   - For files that `open_archive()` cannot rewrite (unsupported version, empty, non-standard section layout, or damaged), falls back to streaming byte-for-byte comparison in 1 MiB chunks.
   - Otherwise verifies matching block count, matching section sizes and verbatim byte equality for `kNames`, `kTree`, `kMetaDirectory`, and `kMetaData`, and compares every 64 KiB block in parallel 1024-block batches (fast-pathing blocks with identical raw bytes, else decoding both with `decode_block()`).
   - Simultaneously computes SHA-256 over `b` and verifies `hash_matches(y, hash)` against `b`'s footer digest.

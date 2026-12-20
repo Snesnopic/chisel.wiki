@@ -66,7 +66,7 @@ All setters return `Chisel&` for method chaining:
 | Method | Default | Effect |
 | :--- | :--- | :--- |
 | `preserveMetadata(bool)` | `true` | Sets `ProcessingOptions::preserve_metadata`. |
-| `verifyChecksums(bool)` | `false` | Sets `ProcessingOptions::verify_checksums`. |
+| `verifyChecksums(bool)` | `true` | Sets `ProcessingOptions::verify_checksums`. |
 | `breakSignatures(bool)` | `false` | Sets `ProcessingOptions::break_signatures`. |
 | `dryRun(bool)` | `false` | Runs without writing or replacing top-level files. |
 | `threads(unsigned)` | `max(1, hardware_concurrency() / 2)` | Worker thread count; `0` resets to the default. |
@@ -74,6 +74,7 @@ All setters return `Chisel&` for method chaining:
 | `copyUnchanged(bool)` | `true` | Sets `ProcessingOptions::copy_unchanged`. |
 | `progressiveJpeg(bool)` | `true` | Sets `ProcessingOptions::jpeg_progressive`. |
 | `exhaustiveFlac(bool)` | `false` | Sets `ProcessingOptions::flac_exhaustive`. |
+| `keepModificationTime(bool)` | `false` | Sets `ProcessingOptions::keep_modification_time`. |
 
 ### Query, control, and execution methods
 

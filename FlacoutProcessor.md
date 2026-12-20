@@ -30,7 +30,7 @@ Because both `can_recompress()` and `can_extract_contents()` are `true`, `Flacou
    - When `options.flac_exhaustive` is `true` (`--flac-exhaustive` in `chsl`, `Chisel::exhaustiveFlac(true)` in `libchisel`): sets `exhaustive = true`, `max_candidates = 0`, `precision_rungs = 0`, and `adaptive_windows = false` (matching `flacout`'s standalone `-e` mode: exact bit-cost pricing, full predictor sweep, and non-adaptive window set). When `false` (default), uses `flacoutcpp`'s default estimated search.
    - Connects `cfg.on_message` to chisel's `Logger` (`Warning` for warnings, `Debug` for other messages, recording error text).
    - Sets `cfg.max_threads = 1` outside a worker pool; inside `ThreadPool`, sets `cfg.max_threads = pool->size()` and wires `cfg.parallel_for` to `pool->parallel_for()` so `flacoutcpp` shares chisel's thread pool instead of spawning one thread per CPU core per file.
-2. Calls `flacoutcpp::optimise(input, output, cfg)`.
+2. Calls `flacoutcpp::optimise(input, output, cfg)`, which takes 1 to 8 channels and 4 to 32 bits per sample. Before finishing, it decodes its own output and compares the audio with the input's.
 3. If `flacoutcpp::optimise()` returns `false`, runs `input_problem(input)` via `libFLAC` with MD5 checking enabled to distinguish damaged inputs (logged as `Warning` and copied unchanged) from genuine encoder failures (logged as `Error` and thrown as `std::runtime_error`).
 
 ### Phase 3: Cover art reinsertion
@@ -54,7 +54,7 @@ Because both `can_recompress()` and `can_extract_contents()` are `true`, `Flacou
 
 ## Verification
 
-- `raw_equal(a, b)`: used by `ProcessorExecutor` when `--verify-checksums` is set (see [Verification](Verification)). Strips any leading foreign ID3v2 tags and trailing zero padding into a temporary file via `AudioMetadataUtil::foreignId3v2Tags()` and `writeWithHead()` (because `libFLAC` does not skip zero padding after ID3v2 tags), decodes both streams to `int32_t` PCM using `decode_flac_pcm()` (in `flacout_processor.cpp`), and compares sample rate, channel count, bits per sample, and every PCM sample.
+- `raw_equal(a, b)`: used by `ProcessorExecutor` unless `--no-verify-checksums` is given (see [Verification](Verification)). Strips any leading foreign ID3v2 tags and trailing zero padding into a temporary file via `AudioMetadataUtil::foreignId3v2Tags()` and `writeWithHead()` (because `libFLAC` does not skip zero padding after ID3v2 tags), decodes both streams to `int32_t` PCM using `decode_flac_pcm()` (in `flacout_processor.cpp`), and compares sample rate, channel count, bits per sample, and every PCM sample.
 - **Phase 3 rebuild check**: `checks_own_rebuild()` is `false`, so `ProcessorExecutor` automatically runs `compare_reextraction()` on the rebuilt file to verify that every reinserted cover image reads back with identical size, CRC32, and FNV-1a hash.
 
 ## Damaged and unusual input
@@ -63,7 +63,7 @@ Because both `can_recompress()` and `can_extract_contents()` are `true`, `Flacou
 
 When `flacoutcpp::optimise()` fails, `input_problem()` skips any leading foreign ID3v2 tags and zero padding and decodes the input with `libFLAC` (`FLAC__stream_decoder_set_md5_checking(dec, true)`). If any of the following conditions is found, `FlacoutProcessor` logs a `Warning` (`"<reason>, left as is: <path>"`) and copies the input unchanged (see [Damaged and skipped files](Damaged-and-skipped-files)):
 
-- A frame whose channel count disagrees with `STREAMINFO`.
+- A frame whose channel count or bit depth disagrees with `STREAMINFO`, or with more samples than its maximum block size.
 - A `libFLAC` decoder error status or decoding stopping before end of stream.
 - `STREAMINFO` declaring `0` total samples (`"No sample count in STREAMINFO"`).
 - Decoded sample count differing from `STREAMINFO`'s `total_samples`.
@@ -78,6 +78,8 @@ If `input_problem()` finds no fault in the input, `FlacoutProcessor` logs an `Er
 - **Pool-integrated threading**: wiring `cfg.parallel_for` and `cfg.max_threads` to `ThreadPool` prevents `flacoutcpp` from oversubscribing cores when multiple files run concurrently and respects `--threads` (commit [`d7aab98`](https://github.com/Snesnopic/chisel/commit/d7aab98)).
 - **`libFLAC` metadata chain for cover reinsertion**: Phase 3 edits `PICTURE` blocks through `libFLAC` rather than TagLib because TagLib re-renders Vorbis comments sorted by key (commit [`13fe2e7`](https://github.com/Snesnopic/chisel/commit/13fe2e7)).
 - **Foreign ID3v2 preservation**: FLAC does not define ID3v2 tags, though decoders skip them; `flacoutcpp` preserves leading ID3v2 tags itself (commit [`c5cdb8c`](https://github.com/Snesnopic/chisel/commit/c5cdb8c)), while `AudioMetadataUtil::foreignId3v2Tags()` preserves them plus any zero padding across Phase 3 cover edits and lets `libFLAC` decode/verify such files cleanly (commits [`020d35d`](https://github.com/Snesnopic/chisel/commit/020d35d), [`f1f1770`](https://github.com/Snesnopic/chisel/commit/f1f1770)).
+- **More than two channels and 25-32 bits** (flacoutcpp [`7ec5c15`](https://github.com/Snesnopic/flacoutcpp/commit/7ec5c15), commit [`fac9e59`](https://github.com/Snesnopic/chisel/commit/fac9e59)): 2.2.0 crashed on files of 3 to 8 channels or wrote wrong audio for some, and rewrote 32-bit stereo files with wrong samples. flacoutcpp now handles up to 8 channels, computes side channels and predictions in 64 bits above 24 bits, and keeps residuals within the 32 bits RFC 9639 allows.
+- **Old decoders** (flacoutcpp [`6fc68a8`](https://github.com/Snesnopic/flacoutcpp/commit/6fc68a8), commit [`5e432bc`](https://github.com/Snesnopic/chisel/commit/5e432bc)): a partition whose residuals are all zero was written as an escape with a raw width of 0 bits, which libFLAC before 1.4.0 refuses. The width is now at least 1. Files that 2.1.0 and 2.2.0 already wrote stay as they are: the repaired file would be slightly larger, and chisel keeps only smaller ones.
 
 ## Measured results
 
@@ -88,6 +90,7 @@ From maintainer measurements:
   - Default mode: `0.21 s` (16-bit) and `0.22 s` (24-bit).
   - `--flac-exhaustive`: `-0.73%` in `170 s` (16-bit) and `-0.64%` in `219 s` (24-bit) relative to default mode.
 - **CPU cost profile (`flacoutcpp` 1.5.0, 4 threads)**: default mode takes about `3.3 s` of CPU time per minute of audio; `--flac-exhaustive` takes about `60–73 s` of CPU time per second of audio.
+- **IETF FLAC test files** (78 files): every rewritten file decodes to its source's audio with both `flac` and ffmpeg. With flac 1.3.4, 16 outputs didn't decode before [`5e432bc`](https://github.com/Snesnopic/chisel/commit/5e432bc) and all do since, for 0.007% more bytes.
 
 ## Limitations
 

@@ -40,7 +40,7 @@ Chaining is the only mode. A `PARALLEL` mode, which ran every candidate on the o
 
 The final output is accepted only if `new_size > 0 && new_size < orig_size` and, when `verify_checksums` is true, `candidates[0]->raw_equal(file, last_tmp)` returns true.
 
-- If verification fails, the temporary file is removed and `FileProcessErrorEvent("INTEGRITY CHECK FAILED: Data corruption detected")` is published.
+- If verification fails, the temporary file is removed and `FileProcessErrorEvent("Integrity check failed: the result doesn't match the original, which is kept")` is published.
 - If the output is not strictly smaller, the temporary file is removed and `FileProcessSkippedEvent` with `SkipReason::NoImprovement` is published.
 
 ### Placement and mixed processors
@@ -100,12 +100,13 @@ Defined in [`libchisel/include/options.hpp`](https://github.com/Snesnopic/chisel
 
 | Field | Type | Default | What it changes | CLI option (`chsl`) |
 | :--- | :--- | :--- | :--- | :--- |
-| `iterations` | `size_t` | `15` | Iteration count for Zopfli-based compression (PNG, PDF streams, gzip, zip entries, WOFF, CHD, CSO). Above 15, `ZopfliPngProcessor` also searches all 8 filter strategies explicitly. | `--iterations <n>` |
+| `iterations` | `size_t` | `15` | Iteration count for Zopfli-based compression (PNG, PDF streams, gzip, zip entries, WOFF, CHD, CSO). Above 15, `ZopfliPngProcessor` also runs all 9 filter strategies at full effort. | `--iterations <n>` |
 | `iterations_large` | `size_t` | `iterations / 3` (`5`) | Iteration count for Zopfli on large images or large streams (used by ZopfliPNG, WOFF, gzip, and others). | `--iterations-large <n>` |
-| `verify_checksums` | `bool` | `false` | Calls `candidates[0]->raw_equal()` before accepting a smaller Phase 2 result. | `--verify-checksums` |
+| `verify_checksums` | `bool` | `true` | Calls `candidates[0]->raw_equal()` before accepting a smaller Phase 2 result. | `--no-verify-checksums` (sets to `false`) |
 | `preserve_metadata` | `bool` | `true` | Keeps metadata (EXIF, XMP, tags, comments, text chunks). When false, strips non-visual metadata while keeping appearance-affecting data (color profiles, non-square `pHYs`, EXIF orientation/Adobe RGB/Apple HDR, PDF/A XMP). | `--no-meta` (sets to `false`) |
 | `break_signatures` | `bool` | `false` | When false, skips files where `is_signed()` returns true. When true, optimizes them anyway, invalidating their signatures. | `--break-signatures` |
 | `copy_unchanged` | `bool` | `true` | With `-o` / `output_dir`, copies inputs that were not improved into the output directory. When false, writes only files that got smaller. | `--only-improved` (sets to `false`) |
 | `jpeg_progressive` | `bool` | `true` | Lets `JpegProcessor` choose whichever of baseline or progressive is smaller. When false, keeps each JPEG's original scan type. | `--no-progressive` (sets to `false`) |
 | `flac_exhaustive` | `bool` | `false` | Switches `FlacoutProcessor` from `flacoutcpp`'s estimated search to exhaustive search over block sizes and predictors (slower, slightly smaller). | `--flac-exhaustive` |
+| `keep_modification_time` | `bool` | `false` | Gives every replaced input, and every file written to the output, its original's modification time. | `--keep-mtime` |
 | `keep_pixel_format` | `bool` | `false` | Internal flag set by `ProcessorExecutor` per extracted child listed in `ExtractedContent::fixed_pixel_format` (such as PDF images whose color type and bit depth the container declares). Not user-configurable. | None (internal) |
