@@ -1,6 +1,6 @@
 # Mp4Processor
 
-`Mp4Processor` shrinks ISO Base Media File Format (ISOBMFF) containers — MP4, M4A, M4B, M4V, QuickTime MOV, and 3GP/3G2 — by stripping container padding boxes (`free`, `skip`, `wide`) and, under `--no-meta`, metadata boxes (`udta`, `meta`), patching ancestor box sizes and chunk offset tables (`stco`, `co64`) without touching the encoded media in `mdat`, and extracts embedded `covr` cover art for optimization by chisel's image processors.
+`Mp4Processor` shrinks ISO Base Media File Format (ISOBMFF) containers — MP4, M4A, M4B, M4V, QuickTime MOV, and 3GP/3G2 — by stripping container padding (`free`, `skip` and `wide` boxes that hold nothing but zeros) and, under `--no-meta`, metadata boxes (`udta`, `meta`), patching ancestor box sizes and chunk offset tables (`stco`, `co64`) without touching the encoded media in `mdat`, and extracts embedded `covr` cover art for optimization by chisel's image processors.
 
 ## Formats
 
@@ -25,11 +25,13 @@ As a mixed processor, `Mp4Processor` runs across all three phases of the [Proces
 1. **Top-level box scan (`Mp4CleanupPlan::scan()`)**: parses top-level ISOBMFF boxes supporting standard 8-byte headers, 16-byte `size == 1` (`largesize`) headers, and `size == 0` extend-to-end boxes.
 2. **Fragmented MP4 guard**: if any top-level `moof` (Movie Fragment) box is present, logs a `Warning` (`"Fragmented MP4, skipping container cleanup"`), copies the file unchanged via `AudioMetadataUtil::placeholderCopyRecompress()`, and returns.
 3. **Removal and offset planning**:
-   - **Top level**: schedules removal of `free`, `skip`, and `wide` boxes; when `!options.preserve_metadata`, also schedules removal of top-level `meta`. Descends into `moov`. Leaves `ftyp`, `mdat`, and unrecognized boxes untouched.
-   - **Inside `moov`**: schedules removal of `free`, `skip`, and `wide`; when `!options.preserve_metadata`, also `udta` and `meta`. Descends into every `trak`.
-   - **Inside `trak`**: schedules removal of `free`, `skip`, and `wide`; when `!options.preserve_metadata`, also `udta`. Descends through `mdia` -> `minf` -> `stbl`.
+   - **What counts as padding (`is_padding()`)**: a `free`, `skip` or `wide` box whose payload is empty or all zeros (`SparseRewriteUtil::all_zero()`, commit [`4b31211`](https://github.com/Snesnopic/chisel/commit/4b31211)). A box that holds anything else is data some program put there and stays, unless `!options.preserve_metadata`.
+   - **Top level**: schedules removal of padding boxes; when `!options.preserve_metadata`, also schedules removal of top-level `meta`. Descends into `moov`. Leaves `ftyp`, `mdat`, and unrecognized boxes untouched.
+   - **Inside `moov`**: schedules removal of padding boxes; when `!options.preserve_metadata`, also `udta`, `meta` and `gps `. Descends into every `trak`.
+   - **Inside `trak`**: schedules removal of padding boxes; when `!options.preserve_metadata`, also `udta`. Descends through `mdia` -> `minf` -> `stbl`.
    - **Inside `stbl`**: locates every `stco` (32-bit chunk offset table) and `co64` (64-bit chunk offset table) box and records its entry offset (`payload_start + 8`), `entry_count`, and width.
    - **Ancestor box sizes**: sorts removed ranges and computes updated explicit 32-bit or 64-bit `largesize` values for every enclosing container box (`moov`, `trak`, etc.) that lost bytes (`size == 0` boxes are skipped because they extend implicitly to EOF).
+   - **Offsets chisel can't update (`has_fixed_offsets`)**: a `gps ` table in `moov` (camera GPS index), a `saio` box in `stbl`, or an `iloc` in a `meta` box at top level, in `moov` or in `trak` places data by absolute file offset. When one of them stays in the file every planned removal is dropped, so no byte moves, and an `Info` is logged (`"MP4 with file offsets chisel can't update, container left as is"`).
 4. **Early exit**: if `removed_ranges` is empty, copies the input unchanged via `AudioMetadataUtil::placeholderCopyRecompress()` and returns.
 5. **Streaming copy and patching**:
    - Streams bytes from `input` to `output` in 1 MiB chunks via `SparseRewriteUtil::stream_copy_with_skips()`, omitting all `removed_ranges`.
@@ -43,12 +45,12 @@ As a mixed processor, `Mp4Processor` runs across all three phases of the [Proces
 ## What is preserved
 
 - **Preserved identically**: every top-level `mdat` media payload byte-for-byte, `ftyp` and all unrecognized boxes, track count, sample counts (`stsz`/`stz2`), timing/codec metadata in `moov`/`trak`/`mdia`/`minf`/`stbl`, and (by default) `udta` and `meta` boxes.
-- **May change**: removal of `free`/`skip`/`wide` padding boxes (and `udta`/`meta` under `--no-meta`), updated container box sizes (`moov`, `trak`), shifted `stco`/`co64` chunk offsets, and embedded `covr` cover image payloads.
+- **May change**: removal of `free`/`skip`/`wide` boxes that hold only zeros (and, under `--no-meta`, of every such box and of `udta`/`meta`/`gps `), updated container box sizes (`moov`, `trak`), shifted `stco`/`co64` chunk offsets, and embedded `covr` cover image payloads.
 
 ## Metadata and `--no-meta`
 
-- **Default (`preserve_metadata = true`)**: strips only padding boxes (`free`, `skip`, `wide`) at top level, inside `moov`, and inside `trak`. All `udta` and `meta` boxes stay intact; Phase 3 updates `covr` images in place.
-- **With `--no-meta` (`preserve_metadata = false`)**: additionally strips top-level `meta`, `moov/udta`, `moov/meta`, and `trak/udta` boxes in Phase 2. If embedded cover art was extracted in Phase 1, Phase 3 reinserts the optimized cover art via TagLib onto Phase 2's stripped output (creating a fresh tag container with the `covr` atom).
+- **Default (`preserve_metadata = true`)**: strips only `free`, `skip` and `wide` boxes that hold nothing but zeros, at top level, inside `moov`, and inside `trak`. All `udta` and `meta` boxes stay intact; Phase 3 updates `covr` images in place.
+- **With `--no-meta` (`preserve_metadata = false`)**: additionally strips top-level `meta`, `moov/udta`, `moov/meta`, `moov/'gps '` and `trak/udta` boxes in Phase 2, and every `free`, `skip` and `wide` box whatever it holds. If embedded cover art was extracted in Phase 1, Phase 3 reinserts the optimized cover art via TagLib onto Phase 2's stripped output (creating a fresh tag container with the `covr` atom).
 
 ## Verification
 
@@ -61,6 +63,7 @@ As a mixed processor, `Mp4Processor` runs across all three phases of the [Proces
 
 ## Damaged and unusual input
 
+- **Data in padding boxes** (commit [`4b31211`](https://github.com/Snesnopic/chisel/commit/4b31211)): some dashcams and cameras keep their GPS log or other data in `free` and `skip` boxes. Up to 2.2.0 those boxes were removed whatever they held and the integrity check, which compares tracks and media, didn't notice; the same releases also moved data that `gps `, `saio` and `iloc` offsets point at.
 - **Digitally signed (`is_signed()`)**: calls `c2pa::bmff_has_manifest(file_path)` ([`libchisel/src/utils/c2pa_manifest.cpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/src/utils/c2pa_manifest.cpp)), which scans top-level ISOBMFF boxes for a `uuid` box matching the C2PA UUID (`D8FEC3D6-1B0E-483C-9297-5828877EC481`). Skipped in Phase 1 with `SkipReason::Signed` unless `--break-signatures` is passed (see [Damaged and skipped files](Damaged-and-skipped-files)).
 - **Fragmented MP4 (`moof` box present)**: logged as a `Warning` and copied unchanged in Phase 2 (cover art extraction still runs in Phases 1 and 3 if cover art is present).
 - **Truncated or out-of-range box headers, `stco`/`co64` headers or entry counts their box can't hold, and files that are nothing but padding or metadata** (commit [`93ad0e1`](https://github.com/Snesnopic/chisel/commit/93ad0e1)): `parse_boxes()` and `scan_stbl()` throw `DamagedMp4`, as does `recompress()` when the planned removals cover the whole file; `recompress()` catches it, logs a `Warning` (`"Damaged MP4 (...), left as is"`) and copies the input unchanged. Before 2.2.0 these failed with `[ERROR] Pipeline failed`: on the MP4 fuzzing corpus (2,504 files) about 1,400 such errors became warnings. A file holding a single `skip` box was stripped to 0 bytes, which `ProcessorExecutor` counts as a failure, and an `stco` claiming 2^32−1 entries in a 416-byte file had `apply_patches()` patch entries one by one for 95 s before failing (now 1 s, `"stco entries past the end of the box"`).
@@ -74,14 +77,14 @@ As a mixed processor, `Mp4Processor` runs across all three phases of the [Proces
 
 ## Measured results
 
-No measurements are documented for this processor.
+On 44 real videos that hold padding and 14 M4A files, the rule above (commit [`4b31211`](https://github.com/Snesnopic/chisel/commit/4b31211)) gives the same bytes as the build before it, and 45 of the 58 files get smaller. No compression-ratio benchmarks are documented.
 
 ## Limitations
 
 - Does not recompress audio or video streams inside `mdat`.
 - Skips container cleanup on fragmented MP4 files containing top-level `moof` boxes.
-- Strips `free`/`skip`/`wide` padding only at top level, inside `moov`, and inside `trak` (not inside `mdia`, `minf`, or `stbl`), and strips `meta` only at top level and directly inside `moov` (not directly inside `trak`).
-- Patches only `stco` and `co64` chunk offset tables; other boxes holding absolute file offsets (if present in non-fragmented files) are not patched.
+- Strips padding only at top level, inside `moov`, and inside `trak` (not inside `mdia`, `minf`, or `stbl`), and strips `meta` only at top level and directly inside `moov` (not directly inside `trak`).
+- Patches only `stco` and `co64` chunk offset tables. Files with a `gps ` table, a `saio` box or an `iloc` keep their padding; offsets in boxes other than these aren't recognized.
 
 ## Source
 

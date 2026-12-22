@@ -80,6 +80,7 @@ As a mixed processor, `MkvProcessor` runs across all three phases of the [Proces
 - **One-time initialization guard (`std::call_once`)**: added in commit [`0a85cbe`](https://github.com/Snesnopic/chisel/commit/0a85cbe) because `libmatroska2` populates global tables lazily without locking.
 - **UTF-8 paths on Windows**: `mkclean_optimize_ex()` interprets `argv` as UTF-8 on Windows and Apple platforms, so Windows paths are passed via `u8string()` (commit [`253238e`](https://github.com/Snesnopic/chisel/commit/253238e)).
 - **All attachments extracted and matched by UID**: expanded beyond pictures in commit [`acdffd5`](https://github.com/Snesnopic/chisel/commit/acdffd5) (covering fonts and other attachments), and fixed in commit [`091ca65`](https://github.com/Snesnopic/chisel/commit/091ca65) to preserve attachment order, UIDs, and untouched payloads across `mkclean` reordering.
+- **A miscompiled Adler-32 on Windows** (commit [`9cb7301`](https://github.com/Snesnopic/chisel/commit/9cb7301)): in 2.2.0's Windows builds, on Intel CPUs from the 12th generation on, `libdeflate`'s Adler-32 was wrong for inputs under 32 bytes. The frame digest feeds it such short pieces when a track uses header removal, so correct results were refused (`"rewritten tracks differ"`) and the original kept. See [Dependencies](Dependencies#updated-in-230).
 - **Optional Matroska build (`ENABLE_MATROSKA`)**: CMake allows `-DENABLE_MATROSKA=OFF` to build without `libmkclean` (commit [`395fd10`](https://github.com/Snesnopic/chisel/commit/395fd10)).
 
 ## Measured results

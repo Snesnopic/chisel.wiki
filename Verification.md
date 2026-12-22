@@ -9,7 +9,7 @@ Every `IProcessor` defines `raw_equal(a, b)` in [`libchisel/include/processor.hp
 When `ProcessingOptions::verify_checksums` is true (the default; `--no-verify-checksums` in `chsl` and `Chisel::verifyChecksums(false)` in `libchisel` turn it off):
 
 - `ProcessorExecutor` calls `candidates[0]->raw_equal(file, last_tmp)` **only** inside Phase 2's recompression dispatch, and only when the output is strictly smaller than the original (`libchisel/src/utils/processor_executor.cpp`).
-- If `raw_equal()` returns `false`, the temporary output is deleted and `FileProcessErrorEvent("Integrity check failed: the result doesn't match the original, which is kept")` is published; the original file is kept.
+- If `raw_equal()` returns `false`, the temporary output is deleted and `FileProcessErrorEvent("Integrity check failed: the result doesn't match the original, which is kept")` is published; the original file is kept. If the input changed since analysis, the failure means nothing, so the file is skipped with `SkipReason::ChangedDuringRun` instead (commit [`af970c9`](https://github.com/Snesnopic/chisel/commit/af970c9)).
 - For pure containers (`can_recompress() == false`), `ProcessorExecutor` never calls `raw_equal()`.
 
 The check costs about 1.5% more CPU time over 12 kinds of files (4 threads, default settings): 11% on MP3, 8% on FLAC, 3% on GIF, and next to nothing on the others. Disc images weren't measured. `chsl` still exits with `0` when a check fails.

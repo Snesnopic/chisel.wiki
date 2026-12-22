@@ -118,6 +118,7 @@ As a mixed processor, `OggProcessor` runs across all three phases of the [Proces
 
 ## Design choices
 
+- **A fork of OptiVorbis** ([Snesnopic/OptiVorbis](https://github.com/Snesnopic/OptiVorbis), branch `keep-one-codebook-entry`, one commit on 0.3.2: [`30e8df76`](https://github.com/Snesnopic/OptiVorbis/commit/30e8df76), chisel commit [`c336cf3`](https://github.com/Snesnopic/chisel/commit/c336cf3)): OptiVorbis 0.3.1 and later write a codebook no packet uses with 0 entries. `libvorbis` decodes such files, but `stb_vorbis`, common in games, refuses them, so files rewritten by chisel 1.10.0 to 2.2.0 may not open there. The fork keeps one entry in those codebooks.
 - **BOS scanning across all streams (`scan_ogg_codecs()`)**: replaced earlier page-0-only detection because the Ogg specification allows BOS pages in any order; checking Theora before Vorbis fixed multiplexed Theora+Vorbis files losing their video track to `OptiVorbis` (commit [`5c0949f`](https://github.com/Snesnopic/chisel/commit/5c0949f)).
 - **Deterministic Vorbis serials and vendor string**: `chisel_optimize_vorbis()` copies the input's stream serial and sets `VorbisVendorStringAction::Copy` so identical inputs produce deterministic output without stamping OptiVorbis's vendor tag (commits [`ab902b1`](https://github.com/Snesnopic/chisel/commit/ab902b1), [`c7fce0e`](https://github.com/Snesnopic/chisel/commit/c7fce0e)).
 - **Skipping chained Vorbis and Ogg FLAC**: added in commit [`8d36276`](https://github.com/Snesnopic/chisel/commit/8d36276) to avoid broken link boundaries in `ffmpeg` and truncated multi-link FLAC streams.
@@ -128,6 +129,8 @@ As a mixed processor, `OggProcessor` runs across all three phases of the [Proces
 
 One failure-mode measurement is recorded in [`libchisel/src/processors/ogg_processor.cpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/src/processors/ogg_processor.cpp): feeding a `20.6 MB` multiplexed Theora+Vorbis+Skeleton file directly to `OptiVorbis` produced `3.5 MB` of audio-only output by discarding the video and Skeleton streams, motivating the `codecs.streams != 1` guard and the `rehuff_theora` branch. No compression-ratio or timing benchmarks are documented for normal runs.
 
+Keeping one entry in unused codebooks (commit [`c336cf3`](https://github.com/Snesnopic/chisel/commit/c336cf3)) costs at most 3 bytes per file on 22 Vorbis files. Every file `stb_vorbis` opened before chisel it also opens after, with the same audio.
+
 ## Limitations
 
 - Does not recompress Opus or Speex audio streams (only cover art optimization and, for single-stream non-chained Opus, `--no-meta` comment stripping).
@@ -135,6 +138,7 @@ One failure-mode measurement is recorded in [`libchisel/src/processors/ogg_proce
 - When a Theora+Vorbis file is processed, only the Theora video stream is recompressed; the multiplexed Vorbis stream is forwarded untouched.
 - If built with `-DENABLE_OPTIVORBIS=OFF`, Vorbis recompression is compiled out and the Vorbis branch returns without writing `output`.
 - Single-stream Vorbis verification in `raw_equal()` trusts `OptiVorbis` and does not independently decode Vorbis audio.
+- Files already rewritten by chisel 1.10.0 to 2.2.0 whose unused codebooks are empty aren't repaired: a repaired file is larger, so it's discarded.
 
 ## Source
 
@@ -142,4 +146,4 @@ One failure-mode measurement is recorded in [`libchisel/src/processors/ogg_proce
 - Implementation: [`libchisel/src/processors/ogg_processor.cpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/src/processors/ogg_processor.cpp)
 - Rust OptiVorbis FFI bridge: [`libchisel/rust_bridge/src/lib.rs`](https://github.com/Snesnopic/chisel/blob/development/libchisel/rust_bridge/src/lib.rs)
 - Shared cover art and Ogg metadata utility: [`libchisel/include/audio_metadata_util.hpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/include/audio_metadata_util.hpp), [`libchisel/src/utils/audio_metadata_util.cpp`](https://github.com/Snesnopic/chisel/blob/development/libchisel/src/utils/audio_metadata_util.cpp)
-- External libraries: [Snesnopic/rehuff_theora](https://github.com/Snesnopic/rehuff_theora), [OptiVorbis/OptiVorbis](https://github.com/OptiVorbis/OptiVorbis), [xiph/flac](https://github.com/xiph/flac), [xiph/ogg](https://github.com/xiph/ogg), [taglib/taglib](https://github.com/taglib/taglib)
+- External libraries: [Snesnopic/rehuff_theora](https://github.com/Snesnopic/rehuff_theora), [Snesnopic/OptiVorbis](https://github.com/Snesnopic/OptiVorbis) (fork of [OptiVorbis/OptiVorbis](https://github.com/OptiVorbis/OptiVorbis)), [xiph/flac](https://github.com/xiph/flac), [xiph/ogg](https://github.com/xiph/ogg), [taglib/taglib](https://github.com/taglib/taglib)

@@ -53,7 +53,7 @@ While walking folders with `-r`, version control folders (`.git`, `.svn`, `.hg`,
 | `--flac-exhaustive` | off (`flac_exhaustive = false`) | Sets `ProcessingOptions::flac_exhaustive = true`. Encodes FLAC with exhaustive block-size and predictor search in `flacoutcpp`. |
 | `--iterations <n>` | `15` | Sets `ProcessingOptions::iterations` for Zopfli-based encoders. Above `15`, `ZopfliPngProcessor` also runs all 9 filter strategies at full effort. |
 | `--iterations-large <n>` | `5` | Sets `ProcessingOptions::iterations_large` for Zopfli on large images and streams. |
-| `--threads <n>` | `max(1, cores / 2)` | Positive integer worker thread count passed to `ProcessorExecutor` / `ThreadPool`. |
+| `--threads <n>` | `max(1, cores / 2)` | Worker thread count passed to `ProcessorExecutor` / `ThreadPool`, from 1 to four times the logical cores (64 on smaller machines). Every thread is started, so without a limit a mistyped count could use up the memory (commit [`99846d5`](https://github.com/Snesnopic/chisel/commit/99846d5)). |
 
 ### Output formatting, reports, traces, and logging
 
@@ -67,11 +67,16 @@ While walking folders with `-r`, version control folders (`.git`, `.svn`, `.hg`,
 
 ### Values that look like options
 
-CLI11 takes the argument after an option as its value even when it is a flag, so before 2.2.0 `chsl --report --dry-run x` wrote the report to a file named `--dry-run` and processed `x` for real. Since then `-o`, `--report`, `--trace` and `--log-file` refuse a value that starts with `-` (write `./-name` for a file with such a name; `-` alone still passes), and `--include`/`--exclude` refuse a pattern that does (write `[-]` for a leading dash). `--threads` accepts only a whole number from 1 up and says so when given anything else ([`chisel_cli/src/cli/cli_parser.cpp`](https://github.com/Snesnopic/chisel/blob/development/chisel_cli/src/cli/cli_parser.cpp)).
+CLI11 takes the argument after an option as its value even when it is a flag, so before 2.2.0 `chsl --report --dry-run x` wrote the report to a file named `--dry-run` and processed `x` for real. Since then `-o`, `--report`, `--trace` and `--log-file` refuse a value that starts with `-` (write `./-name` for a file with such a name; `-` alone still passes), and `--include`/`--exclude` refuse a pattern that does (write `[-]` for a leading dash). `--threads` accepts only a whole number within its range and says so when given anything else ([`chisel_cli/src/cli/cli_parser.cpp`](https://github.com/Snesnopic/chisel/blob/development/chisel_cli/src/cli/cli_parser.cpp)).
 
-## Colors
+## Colors and progress bar
 
-Console colors follow [no-color.org](https://no-color.org): they are off when `NO_COLOR` is set to anything, when `TERM` is `dumb`, and when standard error isn't a terminal ([`chisel_cli/src/utils/color.hpp`](https://github.com/Snesnopic/chisel/blob/development/chisel_cli/src/utils/color.hpp), commit [`a758e72`](https://github.com/Snesnopic/chisel/commit/a758e72)).
+Console colors follow [no-color.org](https://no-color.org): they are off when `NO_COLOR` is set to anything, when `TERM` is `dumb`, and when standard error isn't a terminal ([`chisel_cli/src/utils/color.hpp`](https://github.com/Snesnopic/chisel/blob/development/chisel_cli/src/utils/color.hpp), commit [`a758e72`](https://github.com/Snesnopic/chisel/commit/a758e72)). The progress bar is drawn, and its line cleared before each log message, only when standard error is a terminal and `TERM` isn't `dumb`, so redirected output holds no control characters (commit [`80b15c4`](https://github.com/Snesnopic/chisel/commit/80b15c4)). `NO_COLOR` doesn't turn the bar off.
+
+## Paths on Windows
+
+- `chsl.exe` has a manifest with the UTF-8 code page and long paths (commit [`04f78aa`](https://github.com/Snesnopic/chisel/commit/04f78aa)). Before, a name given on the command line with characters outside the system's code page wasn't found, and some accented ones crashed it. The UTF-8 code page takes effect from Windows 10 1903; paths over 260 characters also need Windows' `LongPathsEnabled` setting.
+- Network shares (`\\server\share`, also written `//server/share`) and paths that already start with `\\?\` work like any other (commits [`74a4353`](https://github.com/Snesnopic/chisel/commit/74a4353) and [`cda86bc`](https://github.com/Snesnopic/chisel/commit/cda86bc); see [Writing results](Writing-results#long-and-network-paths-on-windows)). Windows-style options (`/option`) aren't accepted.
 
 ## Standard input (`-`)
 

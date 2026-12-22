@@ -54,6 +54,7 @@ On the 826 compound files of the public test corpus, many of them damaged on pur
 
 ## Limitations
 
+- On Windows the storage API opens no path of 260 characters or more (256 with a `\\?\` prefix), so a file with such a path is left as it is; the `Warning` gives another reason.
 - Doesn't extract or optimize what streams hold, such as images inside `.doc` or CABs inside `.msi`.
 - `.msg` files go to [MimeProcessor](MimeProcessor), and encrypted `.docx`/`.xlsx`, which are compound files too, to the processor their type is recognized as.
 

@@ -10,7 +10,7 @@ A recompressed file replaces the original only when it is strictly smaller in by
 - `chsl`: the command-line tool (`chisel_cli/`), built on `libchisel`, providing directory scanning, filtering, progress reporting, CSV reports, and trace export. The binary is named `chsl` because the name `chisel` was already taken on Homebrew.
 - Desktop apps: `chisel_app/` provides a UI-independent desktop core on top of `libchisel`, consumed by the Windows desktop application `Chisel.exe` (`chisel_win/`). On macOS and iOS, the separate public repositories [ChiselKit](https://github.com/Snesnopic/ChiselKit) and [ChiselSwift](https://github.com/Snesnopic/ChiselSwift) consume `libchisel` as an Apple XCFramework.
 
-For installation instructions, prebuilt packages, and building from source, see the [README](https://github.com/Snesnopic/chisel#readme).
+For installation instructions, prebuilt packages, building from source, and benchmarks against other optimizers, see the [README](https://github.com/Snesnopic/chisel#readme).
 
 ## How this wiki is organized
 
@@ -33,4 +33,4 @@ Every processor page follows the same section layout:
 
 ## Branch covered
 
-This wiki describes the `development` branch of [Snesnopic/chisel](https://github.com/Snesnopic/chisel) at commit [`a175b42`](https://github.com/Snesnopic/chisel/commit/a175b42).
+This wiki describes the `development` branch of [Snesnopic/chisel](https://github.com/Snesnopic/chisel) at commit [`19f356c`](https://github.com/Snesnopic/chisel/commit/19f356c) (version 2.3.0).

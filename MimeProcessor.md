@@ -62,7 +62,7 @@
 
 ## Design choices
 
-- **Canonical Base64 gate (`Base64Utils::decode_canonical`)**: extracting a part whose Base64 contains stray characters or mid-stream padding would re-encode to different bytes and fail rebuild verification; leaving non-canonical parts untouched avoids corrupting them (commit `2718168`).
+- **Canonical Base64 gate (`Base64Utils::decode_canonical`)**: extracting a part whose Base64 contains stray characters or mid-stream padding would re-encode to different bytes and fail rebuild verification; leaving non-canonical parts untouched avoids corrupting them (commit [`2718168`](https://github.com/Snesnopic/chisel/commit/2718168)).
 - **Preserving line endings**: re-encoding Base64 lines using the file's detected `CRLF`/`LF` convention avoids mixing line-ending styles (commit [`552bcc2`](https://github.com/Snesnopic/chisel/commit/552bcc2)).
 - **Apple Mail `.emlx` length maintenance**: `.emlx` prefixes the RFC 822 message with a byte count so Apple Mail can locate the trailing XML plist; adjusting that count in `update_emlx_length()` keeps `.emlx` files valid after attachments shrink (commit [`496d4af`](https://github.com/Snesnopic/chisel/commit/496d4af)).
 - **Single class for MIME-family formats**: `.eml`, `.msg`, `.mht`, `.mhtml`, `.mbx`, and `.emlx` share identical MIME extraction and reinsertion logic and are handled together in `MimeProcessor` (commits [`3f4c48a`](https://github.com/Snesnopic/chisel/commit/3f4c48a), [`496d4af`](https://github.com/Snesnopic/chisel/commit/496d4af)).

@@ -58,10 +58,10 @@
 
 ## Design choices
 
-- **Content-based format detection**: `ProcessorExecutor` passes `.tmp`-suffixed file paths during processing, so detecting `JP2` vs `J2K` from magic bytes rather than file extension avoids misclassifying codestreams (commit `8507887`).
+- **Content-based format detection**: `ProcessorExecutor` passes `.tmp`-suffixed file paths during processing, so detecting `JP2` vs `J2K` from magic bytes rather than file extension avoids misclassifying codestreams (commit [`8507887`](https://github.com/Snesnopic/chisel/commit/8507887)).
 - **Codestream-only recompression**: OpenJPEG handles only a subset of JP2/JPX box types; copying container boxes verbatim around the re-encoded `jp2c` codestream keeps ICC profiles, palettes, channel definitions, and metadata intact (commit [`080ce82`](https://github.com/Snesnopic/chisel/commit/080ce82)).
 - **`OPJ_DPARAMETERS_IGNORE_PCLR_CMAP_CDEF_FLAG` and per-component comparison**: decoding raw stored components preserves palette-indexed JPEG 2000 images without expanding palettes, and comparing each component at its own `w * h` supports subsampled components (commits [`80a3571`](https://github.com/Snesnopic/chisel/commit/80a3571), [`080ce82`](https://github.com/Snesnopic/chisel/commit/080ce82), [`cd21e73`](https://github.com/Snesnopic/chisel/commit/cd21e73)).
-- **Replacing OpenJPEG's auto-comment with original `COM` markers**: OpenJPEG automatically writes a library version `COM` segment; stripping it and restoring the input's `COM` segments keeps metadata intact (commit `8507887`).
+- **Replacing OpenJPEG's auto-comment with original `COM` markers**: OpenJPEG automatically writes a library version `COM` segment; stripping it and restoring the input's `COM` segments keeps metadata intact (commit [`8507887`](https://github.com/Snesnopic/chisel/commit/8507887)).
 - **Leaving damaged files unchanged with a `Warning`**: decode errors are captured via `decode_error_callback` and converted to a warning instead of an `[ERROR]` (commit [`4ab22cf`](https://github.com/Snesnopic/chisel/commit/4ab22cf)).
 
 ## Measured results
